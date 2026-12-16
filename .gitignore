@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.log
+*.frpl
+*.zip
+*.pdb
+*.dll
+!src/NativeSpectator/Embedded/NVorbis.dll
+artifacts/
+BepInEx/
+local.props
+.env

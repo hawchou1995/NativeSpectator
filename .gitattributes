@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.cs text eol=lf
+*.csproj text eol=lf
+*.sln text eol=crlf
+# Preserve the exact bytes delivered by the original author.
+package/** -text whitespace=cr-at-eol
+src/NativeSpectator/Embedded/** -text
+package/**/OFL-*.forge whitespace=cr-at-eol,-blank-at-eol
+docs/original-README.md -text
+*.dll binary
+*.bundle binary
+*.shaderbundle binary
+*.png binary
+*.forgemesh binary

@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <AssemblyName>NativeSpectator</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>annotations</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Deterministic>true</Deterministic>
+    <!-- Keep a source archive and a Git checkout reproducible with the same SDK. -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+    <PathMap>$(MSBuildProjectDirectory)=/_/src/NativeSpectator</PathMap>
+    <GTFO_API_DLL Condition="'$(GTFO_API_DLL)' == ''">$(BEPINEX_DIR)/plugins/GTFOModding-GTFO_API/GTFO-API.dll</GTFO_API_DLL>
+  </PropertyGroup>
+
+  <Target Name="CheckLocalReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(BEPINEX_DIR)' == '' or !Exists('$(BEPINEX_DIR)/core/BepInEx.Unity.IL2CPP.dll')"
+           Text="Set BEPINEX_DIR to the profile's BepInEx directory. See README.md." />
+    <Error Condition="!Exists('$(BEPINEX_DIR)/interop/Modules-ASM.dll')" Text="Missing GTFO interop assemblies. Launch the modded profile once to generate them." />
+    <Error Condition="!Exists('$(GTFO_API_DLL)')" Text="Set GTFO_API_DLL to the path of GTFO-API.dll (0.6.1)." />
+  </Target>
+
+  <ItemGroup>
+    <CoreLib Include="0Harmony;BepInEx.Core;BepInEx.Unity.IL2CPP;Il2CppInterop.Common;Il2CppInterop.Runtime;Iced;Mono.Cecil;MonoMod.RuntimeDetour;MonoMod.Utils;SemanticVersioning" />
+    <GameLib Include="CellSound-ASM;DropServerSDK-ASM;GlobalFramework-ASM;Il2Cppmscorlib;Il2CppSystem.Core;Modules-ASM;Plugins-ASM;Shards-ASM;SNet_ASM;Utils-ASM;Wwise-ASM" />
+    <GameLib Include="Unity.TextMeshPro;UnityEngine.UI;UnityEngine.AIModule;UnityEngine.AnimationModule;UnityEngine.AssetBundleModule;UnityEngine.AudioModule;UnityEngine.CoreModule;UnityEngine.ImageConversionModule;UnityEngine.InputLegacyModule;UnityEngine.ParticleSystemModule;UnityEngine.Physics2DModule;UnityEngine.PhysicsModule;UnityEngine.TextCoreModule;UnityEngine.TextRenderingModule" />
+    <Reference Include="@(CoreLib->'$(BEPINEX_DIR)/core/%(Identity).dll')" Private="false" />
+    <Reference Include="@(GameLib->'$(BEPINEX_DIR)/interop/%(Identity).dll')" Private="false" />
+    <Reference Include="GTFO-API" HintPath="$(GTFO_API_DLL)" Private="false" />
+    <Reference Include="NVorbis" HintPath="Embedded/NVorbis.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- Literal names are part of the lookup contract. Preserve dotted filenames verbatim. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Embedded/*" Exclude="Embedded/NVorbis.dll" LogicalName="%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="Embedded/NVorbis.dll" LogicalName="NativeSpectator.Dependencies.NVorbis.dll" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>annotations</Nullable>
+    <SourceRootDir>../../src/NativeSpectator</SourceRootDir>
+  </PropertyGroup>
+  <!-- Run the production algorithms without loading the plugin or GTFO. -->
+  <ItemGroup>
+    <Compile Include="$(SourceRootDir)/ForgeCore/Chunk*.cs;$(SourceRootDir)/ForgeCore/Png.cs" LinkBase="Core" />
+    <Compile Include="$(SourceRootDir)/ForgeReplay/PlaybackClock.cs;$(SourceRootDir)/ForgeReplay/SoundTier.cs;$(SourceRootDir)/ForgeReplay/ModDifference.cs;$(SourceRootDir)/ForgeReplay/PluginEntry.cs" LinkBase="Replay" />
+    <Compile Include="$(SourceRootDir)/ForgeReplay/SpectatorLobby.Ready.cs" LinkBase="Replay" />
+    <Compile Include="$(SourceRootDir)/ForgeCore/Compact.cs" LinkBase="Core" />
+    <Compile Include="$(SourceRootDir)/ForgeReplay/ReplayHeader.cs;$(SourceRootDir)/ForgeReplay/NamedHash.cs;$(SourceRootDir)/ForgeReplay/ContentEntry.cs;$(SourceRootDir)/ForgeReplay/PlayerEntry.cs;$(SourceRootDir)/ForgeReplay/StartMode.cs" LinkBase="Replay" />
+  </ItemGroup>
+</Project>
