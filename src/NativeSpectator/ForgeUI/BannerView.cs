@@ -45,7 +45,7 @@ internal sealed class BannerView : HudWidget
 		}
 		if (_view == null)
 		{
-			_view = Hud.Add(ModIds.Join("NAinfini.ForgeCore", "Banner"), new BannerView(), new HudSlot(HudRegion.CenterBanner, 0, 600f, 100f));
+			_view = Hud.Add(ModIds.Join("HawChow.NativeSpectator.Core", "Banner"), new BannerView(), new HudSlot(HudRegion.CenterBanner, 0, 600f, 100f));
 			if (_view == null)
 			{
 				return null;

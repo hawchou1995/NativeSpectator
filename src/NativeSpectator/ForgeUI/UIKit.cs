@@ -152,7 +152,7 @@ public static class UIKit
 
 	public static HudFringeSettings HudFringe { get; } = new HudFringeSettings();
 
-	internal static UIKitMod Kit => Mod("NAinfini.ForgeCore");
+	internal static UIKitMod Kit => Mod("HawChow.NativeSpectator.Core");
 
 	public static string Language => UITexts.Language;
 
@@ -339,8 +339,8 @@ public static class UIKit
 		Shader shader = null;
 		try
 		{
-			AssetBundle bundle2 = Assets.LoadBytes("NAinfini.ForgeCore", id ?? "", bundle()) ?? throw new InvalidOperationException("the bundle cannot be opened");
-			shader = Assets.Get<Shader>("NAinfini.ForgeCore", bundle2, asset) ?? throw new InvalidOperationException("the bundle has no shader " + asset);
+			AssetBundle bundle2 = Assets.LoadBytes("HawChow.NativeSpectator.Core", id ?? "", bundle()) ?? throw new InvalidOperationException("the bundle cannot be opened");
+			shader = Assets.Get<Shader>("HawChow.NativeSpectator.Core", bundle2, asset) ?? throw new InvalidOperationException("the bundle has no shader " + asset);
 			if (!shader.isSupported)
 			{
 				throw new InvalidOperationException("the shader is not supported on this device");

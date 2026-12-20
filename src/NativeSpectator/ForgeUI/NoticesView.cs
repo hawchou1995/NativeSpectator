@@ -51,7 +51,7 @@ internal sealed class NoticesView : HudWidget
 		}
 		if (_view == null)
 		{
-			_view = Hud.Add(ModIds.Join("NAinfini.ForgeCore", "Notices"), new NoticesView(), new HudSlot(HudRegion.Notices, 0, 420f, 32f));
+			_view = Hud.Add(ModIds.Join("HawChow.NativeSpectator.Core", "Notices"), new NoticesView(), new HudSlot(HudRegion.Notices, 0, 420f, 32f));
 			if (_view == null)
 			{
 				return null;

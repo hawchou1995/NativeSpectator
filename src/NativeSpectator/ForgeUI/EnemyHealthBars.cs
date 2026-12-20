@@ -96,11 +96,11 @@ internal static class EnemyHealthBars
 		LocalHits.Ensure();
 		if (_enabled == null)
 		{
-			_enabled = Settings.Bind("NAinfini.ForgeCore", "EnemyHealthBars", "Enabled", value: true, "Draws the enemy health bars that mods such as Forge Frames switch on: only for enemies you hit and can see. Turn off to hide them in every mod.");
+			_enabled = Settings.Bind("HawChow.NativeSpectator.Core", "EnemyHealthBars", "Enabled", value: true, "Draws the enemy health bars that mods such as Forge Frames switch on: only for enemies you hit and can see. Turn off to hide them in every mod.");
 		}
 		if (_view == null)
 		{
-			_view = Hud.Add(ModIds.Join("NAinfini.ForgeCore", "EnemyHealthBars"), new EnemyBarsView(), new HudSlot(HudRegion.World));
+			_view = Hud.Add(ModIds.Join("HawChow.NativeSpectator.Core", "EnemyHealthBars"), new EnemyBarsView(), new HudSlot(HudRegion.World));
 			if (_view == null)
 			{
 				return null;

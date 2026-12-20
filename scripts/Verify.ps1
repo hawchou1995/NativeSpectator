@@ -71,8 +71,10 @@ try {
         }
         Assert-SetEqual 'embedded bytes' $embedded (Get-ResourceList $built)
         $entries = @(Get-EntryList $built)
-        if (@($entries -match ' BepInPlugin ').Count -ne 2) { throw 'Expected two BepInEx plugins.' }
         $entries | Write-Host
+        if (@($entries -match ' BepInPlugin ').Count -ne 2) { throw 'Expected two BepInEx plugins.' }
+        if (@($entries | Where-Object { $_ -like '*BepInDependency blob:*' -and $_ -like '*01-00-00-00-00-00' }).Count -ne 1) { throw 'Expected HawCore as a hard dependency.' }
+        if (@($entries -match 'BepInDependency NAinfini.ForgeCore').Count -ne 0) { throw 'ForgeCore must not be a hard dependency.' }
         if ($OriginalDir) {
             # Optional: strict comparison only for the recovered 0.4.2 baseline.
             $expectedPaths = foreach ($line in Get-Content docs/original.sha256) {

@@ -58,11 +58,11 @@ internal static class KeyBinds
 
 	internal static void Load(string configFolder)
 	{
-		_longPress = Settings.Bind("NAinfini.ForgeCore", "Keys", "LongPressSeconds", 0.25f, "How long a key must be held to count as a long press (Hold), in seconds, 0.1 to 1, for every action without its own time in the key settings; a shorter press is a tap (Tap) and goes to the game's own action on that key when the Forge action does not take taps.");
+		_longPress = Settings.Bind("HawChow.NativeSpectator.Core", "Keys", "LongPressSeconds", 0.25f, "How long a key must be held to count as a long press (Hold), in seconds, 0.1 to 1, for every action without its own time in the key settings; a shorter press is a tap (Tap) and goes to the game's own action on that key when the Forge action does not take taps.");
 		Book.DefaultHold = LongPress;
-		_doublePress = Settings.Bind("NAinfini.ForgeCore", "Keys", "DoublePressSeconds", 0.3f, "How far apart the two presses of a double press (Double) may be, in seconds, 0.1 to 0.6, for every action without its own time in the key settings.");
+		_doublePress = Settings.Bind("HawChow.NativeSpectator.Core", "Keys", "DoublePressSeconds", 0.3f, "How far apart the two presses of a double press (Double) may be, in seconds, 0.1 to 0.6, for every action without its own time in the key settings.");
 		Book.DefaultWindow = DoublePress;
-		_path = Path.Combine(configFolder, "NAinfini.ForgeCore.keys.cfg");
+		_path = Path.Combine(configFolder, "HawChow.NativeSpectator.Core.keys.cfg");
 		if (!File.Exists(_path))
 		{
 			return;
@@ -262,7 +262,7 @@ internal static class KeyBinds
 	{
 		if (chord.IsNone)
 		{
-			return UIKit.Mod("NAinfini.ForgeCore").Text("keys.none");
+			return UIKit.Mod("HawChow.NativeSpectator.Core").Text("keys.none");
 		}
 		string text = "";
 		if ((chord.Mods & KeyMods.Ctrl) != 0)

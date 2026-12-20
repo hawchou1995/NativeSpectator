@@ -144,7 +144,7 @@ public static class HudPointer
 
 	public static Action<ButtonSoundKind>? ButtonSound { get; set; }
 
-	internal static float Speed => (_speed ?? (_speed = Settings.Bind("NAinfini.ForgeCore", "Hud", "PointerScale", 1f, "How fast the HUD pointer and the wheel's pointer move compared with the mouse: 1 moves it by the same share of the screen as the mouse's own movement (the same as the system cursor); 2 is twice as fast."))).Value;
+	internal static float Speed => (_speed ?? (_speed = Settings.Bind("HawChow.NativeSpectator.Core", "Hud", "PointerScale", 1f, "How fast the HUD pointer and the wheel's pointer move compared with the mouse: 1 moves it by the same share of the screen as the mouse's own movement (the same as the system cursor); 2 is twice as fast."))).Value;
 
 	public static PointerHold Hold(string modId)
 	{
@@ -362,12 +362,12 @@ public static class HudPointer
 		{
 			if (_lease == null || !_lease.IsHeld)
 			{
-				_lease = InputLease.Take("NAinfini.ForgeCore");
+				_lease = InputLease.Take("HawChow.NativeSpectator.Core");
 				_lease.Block(Blocked);
 			}
 			if (_view == null)
 			{
-				_view = Hud.Add(ModIds.Join("NAinfini.ForgeCore", "Pointer"), new PointerView(), new HudSlot(HudRegion.World));
+				_view = Hud.Add(ModIds.Join("HawChow.NativeSpectator.Core", "Pointer"), new PointerView(), new HudSlot(HudRegion.World));
 			}
 			Move();
 		}

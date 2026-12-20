@@ -143,7 +143,7 @@ internal static class OutlineDraw
 		if (!_patched)
 		{
 			_patched = true;
-			Frame.OnHudComposite("NAinfini.ForgeCore", LayOverStep);
+			Frame.OnHudComposite("HawChow.NativeSpectator.Core", LayOverStep);
 			GameHooks.EnemyLimbDestroyed.After(delegate(Dam_EnemyDamageLimb limb, bool _)
 			{
 				OutlineLimbPatch.Destroyed(limb);
@@ -674,14 +674,14 @@ internal static class OutlineDraw
 			return;
 		}
 		_warmTried = true;
-		LandingWork.Add("NAinfini.ForgeCore", "outline-build", delegate
+		LandingWork.Add("HawChow.NativeSpectator.Core", "outline-build", delegate
 		{
 			if (!_failed && (_material != null || Prepare()))
 			{
 				Mask(Screen.width, Screen.height);
 			}
 		});
-		LandingWork.Add("NAinfini.ForgeCore", "outline-draw", delegate
+		LandingWork.Add("HawChow.NativeSpectator.Core", "outline-draw", delegate
 		{
 			if (!_failed && _material != null && !NativeObjects.Gone(_mask))
 			{

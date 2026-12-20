@@ -94,7 +94,7 @@ public sealed class SpriteSheet
 
 	public static SpriteSheet? Register(string modId, string name, Texture2D texture, int columns, int rows, FxBlend blend, bool sheddable = false, int frames = 0)
 	{
-		ModLog modLog = Log.For(string.IsNullOrEmpty(modId) ? "NAinfini.ForgeCore" : modId);
+		ModLog modLog = Log.For(string.IsNullOrEmpty(modId) ? "HawChow.NativeSpectator.Core" : modId);
 		if (texture == null)
 		{
 			modLog.ErrorOnce("visual-sprite-sheet-not-registered-no-texture", "ForgeVisual sprite sheet " + name + " not registered: no texture.");

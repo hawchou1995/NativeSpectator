@@ -32,7 +32,7 @@ public sealed class ParticlePool
 
 	public static ParticlePool? Register(string modId, string name, GameObject prefab)
 	{
-		ModLog modLog = Log.For(string.IsNullOrEmpty(modId) ? "NAinfini.ForgeCore" : modId);
+		ModLog modLog = Log.For(string.IsNullOrEmpty(modId) ? "HawChow.NativeSpectator.Core" : modId);
 		if (prefab == null)
 		{
 			modLog.ErrorOnce("visual-particle-pool-not-registered-no-prefab", "ForgeVisual particle pool " + name + " not registered: no prefab.");

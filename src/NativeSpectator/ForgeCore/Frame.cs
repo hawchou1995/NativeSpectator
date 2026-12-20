@@ -95,7 +95,7 @@ public static class Frame
 			if (!_patched)
 			{
 				_patched = true;
-				Patches.Lazy("NAinfini.ForgeCore", delegate(Harmony harmony)
+				Patches.Lazy("HawChow.NativeSpectator.Core", delegate(Harmony harmony)
 				{
 					harmony.PatchAll(typeof(HudCompositePatch));
 				}).Ensure();

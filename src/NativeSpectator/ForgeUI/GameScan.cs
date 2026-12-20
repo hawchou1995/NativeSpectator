@@ -34,7 +34,7 @@ public sealed class GameScan
 		if (!_installed)
 		{
 			_installed = true;
-			ForgeCore.Patches.Lazy("NAinfini.ForgeCore.scan", delegate(Harmony harmony)
+			ForgeCore.Patches.Lazy("HawChow.NativeSpectator.Core.scan", delegate(Harmony harmony)
 			{
 				harmony.Patch(AccessTools.Method(typeof(CP_Bioscan_Hud), "Update"), null, new HarmonyMethod(typeof(GameScan), "Updated"));
 			}).Ensure();

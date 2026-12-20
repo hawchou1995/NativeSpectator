@@ -20,7 +20,7 @@ internal static class ChatDock
 		internal Color Colour;
 	}
 
-	private static readonly string ElementId = ModIds.Join("NAinfini.ForgeCore", "ChatFocus");
+	private static readonly string ElementId = ModIds.Join("HawChow.NativeSpectator.Core", "ChatFocus");
 
 	private const float Recheck = 0.1f;
 

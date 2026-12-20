@@ -108,11 +108,11 @@ internal static class UIKitFonts
 			Plugin.Error("ui-no-text-that-asks-kits-font", "No " + text + "; text that asks for the kit's font uses the game's font.");
 			return false;
 		}
-		AssetBundle bundle = Assets.Load("NAinfini.ForgeCore", text) ?? throw new InvalidOperationException("the font bundle cannot be opened");
+		AssetBundle bundle = Assets.Load("HawChow.NativeSpectator.Core", text) ?? throw new InvalidOperationException("the font bundle cannot be opened");
 		string[] bundled = Bundled;
 		foreach (string text2 in bundled)
 		{
-			Font font = Assets.Get<Font>("NAinfini.ForgeCore", bundle, "Assets/Fonts/" + text2);
+			Font font = Assets.Get<Font>("HawChow.NativeSpectator.Core", bundle, "Assets/Fonts/" + text2);
 			if (!(font == null))
 			{
 				font.hideFlags = HideFlags.HideAndDontSave;

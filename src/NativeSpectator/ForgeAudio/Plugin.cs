@@ -8,11 +8,11 @@ namespace ForgeAudio;
 
 internal static class Plugin
 {
-	internal const string Id = "NAinfini.ForgeCore";
+	internal const string Id = "HawChow.NativeSpectator.Core";
 
 	internal const string Channel = "NAinfini.ForgeAudio";
 
-	private static readonly ModLog Logger = Log.For("NAinfini.ForgeCore");
+	private static readonly ModLog Logger = Log.For("HawChow.NativeSpectator.Core");
 
 	private static ConfigEntry<float>? _master;
 
@@ -20,7 +20,7 @@ internal static class Plugin
 
 	private static ConfigFile? _config;
 
-	private static readonly LazyGroups<HookGroup> Groups = Patches.Groups("NAinfini.ForgeCore", delegate(Type type)
+	private static readonly LazyGroups<HookGroup> Groups = Patches.Groups("HawChow.NativeSpectator.Core", delegate(Type type)
 	{
 		object[] customAttributes = type.GetCustomAttributes(typeof(LazyHookAttribute), inherit: false);
 		return (customAttributes == null || customAttributes.Length <= 0) ? null : new HookGroup?(((LazyHookAttribute)customAttributes[0]).Group);
@@ -94,7 +94,7 @@ internal static class Plugin
 		}
 		catch (Exception ex)
 		{
-			Logger.Error("The kit's volumes could not be saved to NAinfini.ForgeCore.cfg: " + ex);
+			Logger.Error("The kit's volumes could not be saved to HawChow.NativeSpectator.Core.cfg: " + ex);
 		}
 	}
 
@@ -105,8 +105,8 @@ internal static class Plugin
 
 	internal static void Load()
 	{
-		_config = Settings.For("NAinfini.ForgeCore");
-		Settings.Batch("NAinfini.ForgeCore", delegate(ConfigFile file)
+		_config = Settings.For("HawChow.NativeSpectator.Core");
+		Settings.Batch("HawChow.NativeSpectator.Core", delegate(ConfigFile file)
 		{
 			_master = file.Bind("Volume", "Master", 1f, new ConfigDescription("Every sound played through ForgeAudio, by every mod, on top of the game's own volume sliders.", new AcceptableValueRange<float>(0f, 1f)));
 			for (int j = 0; j < 9; j++)

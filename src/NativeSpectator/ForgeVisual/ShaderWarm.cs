@@ -10,9 +10,9 @@ internal static class ShaderWarm
 
 	internal static void Queue()
 	{
-		LandingWork.Add("NAinfini.ForgeCore", "decal-marks", Decals.Prepare);
-		LandingWork.Add("NAinfini.ForgeCore", "forge-effects", EffectBundle.Load);
-		LandingWork.Add("NAinfini.ForgeCore", "shaders", Draw);
+		LandingWork.Add("HawChow.NativeSpectator.Core", "decal-marks", Decals.Prepare);
+		LandingWork.Add("HawChow.NativeSpectator.Core", "forge-effects", EffectBundle.Load);
+		LandingWork.Add("HawChow.NativeSpectator.Core", "shaders", Draw);
 	}
 
 	private static void Draw()

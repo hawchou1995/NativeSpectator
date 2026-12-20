@@ -64,7 +64,7 @@ internal static class OwnHits
 		public float Health;
 	}
 
-	internal const string Channel = "NAinfini.ForgeCore.Combat";
+	internal const string Channel = "HawChow.NativeSpectator.Core.Combat";
 
 	private const float HealthReportsPerSecond = 30f;
 
@@ -177,7 +177,7 @@ internal static class OwnHits
 	{
 		try
 		{
-			_channel = Net.Open("NAinfini.ForgeCore.Combat");
+			_channel = Net.Open("HawChow.NativeSpectator.Core.Combat");
 			_send = _channel.Event<Settled>("own-hit", Receive);
 			_health = _channel.Bytes("health", 2, HealthTold, NetDelivery.Lossy);
 			_healthAll = _channel.Bytes("health-all", 2, HealthTold);
@@ -221,7 +221,7 @@ internal static class OwnHits
 				_nextReport = 0f;
 				Combat.ClearPredictions();
 			};
-			Frame.OnLateUpdate("NAinfini.ForgeCore", Flush);
+			Frame.OnLateUpdate("HawChow.NativeSpectator.Core", Flush);
 		}
 	}
 
@@ -315,18 +315,18 @@ internal static class OwnHits
 	{
 		if (!_channel.FromHost(sender))
 		{
-			if (Net.FirstDrop("NAinfini.ForgeCore.Combat", "net-not-host"))
+			if (Net.FirstDrop("HawChow.NativeSpectator.Core.Combat", "net-not-host"))
 			{
-				Net.NoteDrop("NAinfini.ForgeCore.Combat", "net-not-host", "enemy health from player " + sender + ", who is not the host");
+				Net.NoteDrop("HawChow.NativeSpectator.Core.Combat", "net-not-host", "enemy health from player " + sender + ", who is not the host");
 			}
 			return;
 		}
 		int num = HandleBytes + 4 + 4;
 		if (body.Length < 2 || (body.Length - 2) % num != 0)
 		{
-			if (Net.FirstDrop("NAinfini.ForgeCore.Combat", "net-body-malformed"))
+			if (Net.FirstDrop("HawChow.NativeSpectator.Core.Combat", "net-body-malformed"))
 			{
-				Net.NoteDrop("NAinfini.ForgeCore.Combat", "net-body-malformed", "enemy health of " + body.Length + " bytes");
+				Net.NoteDrop("HawChow.NativeSpectator.Core.Combat", "net-body-malformed", "enemy health of " + body.Length + " bytes");
 			}
 		}
 		else if (_watching)
@@ -554,9 +554,9 @@ internal static class OwnHits
 	{
 		if (!_channel.FromHost(sender))
 		{
-			if (Net.FirstDrop("NAinfini.ForgeCore.Combat", "net-not-host"))
+			if (Net.FirstDrop("HawChow.NativeSpectator.Core.Combat", "net-not-host"))
 			{
-				Net.NoteDrop("NAinfini.ForgeCore.Combat", "net-not-host", "a settled hit from player " + sender + ", who is not the host");
+				Net.NoteDrop("HawChow.NativeSpectator.Core.Combat", "net-not-host", "a settled hit from player " + sender + ", who is not the host");
 			}
 		}
 		else

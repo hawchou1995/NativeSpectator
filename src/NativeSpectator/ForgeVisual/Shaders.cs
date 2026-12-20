@@ -290,7 +290,7 @@ public static class Shaders
 		_tried = true;
 		try
 		{
-			AssetBundle bundle = Assets.LoadBytes("NAinfini.ForgeCore", "forgevisual-shaders", ShaderBundle.Read());
+			AssetBundle bundle = Assets.LoadBytes("HawChow.NativeSpectator.Core", "forgevisual-shaders", ShaderBundle.Read());
 			if (bundle == null)
 			{
 				return false;
@@ -319,7 +319,7 @@ public static class Shaders
 			return true;
 			Shader? Get(string asset)
 			{
-				return Assets.Get<Shader>("NAinfini.ForgeCore", bundle, asset);
+				return Assets.Get<Shader>("HawChow.NativeSpectator.Core", bundle, asset);
 			}
 		}
 		catch (Exception ex)

@@ -6,9 +6,9 @@ namespace ForgeUI;
 
 internal static class Plugin
 {
-	internal const string Id = "NAinfini.ForgeCore";
+	internal const string Id = "HawChow.NativeSpectator.Core";
 
-	internal static readonly ModLog Logger = Log.For("NAinfini.ForgeCore");
+	internal static readonly ModLog Logger = Log.For("HawChow.NativeSpectator.Core");
 
 	internal static Action<string> Notice { get; set; } = delegate
 	{
@@ -40,7 +40,7 @@ internal static class Plugin
 
 	private static void Watch<T>(string section, string key, T value, string description, Action<T> set)
 	{
-		set(Settings.Bind("NAinfini.ForgeCore", section, key, value, description, set).Value);
+		set(Settings.Bind("HawChow.NativeSpectator.Core", section, key, value, description, set).Value);
 	}
 
 	private static void Offset(string section, string key, float value, string description, Action<float> set)

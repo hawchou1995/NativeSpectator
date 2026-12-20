@@ -343,8 +343,8 @@ public sealed class ZoneVolume : IDisposable
 			throw new InvalidOperationException("ForgeVisual's zone shader could not be loaded earlier.");
 		}
 		_shaderTried = true;
-		AssetBundle bundle = Assets.LoadBytes("NAinfini.ForgeCore", "forgevisual-zone-shader", ZoneShaderBytes.Read()) ?? throw new InvalidOperationException("ForgeVisual's zone shader bundle cannot be loaded.");
-		Shader? obj = Assets.Get<Shader>("NAinfini.ForgeCore", bundle, "Assets/TriggerZone.shader") ?? throw new InvalidOperationException("ForgeVisual's zone shader asset is missing.");
+		AssetBundle bundle = Assets.LoadBytes("HawChow.NativeSpectator.Core", "forgevisual-zone-shader", ZoneShaderBytes.Read()) ?? throw new InvalidOperationException("ForgeVisual's zone shader bundle cannot be loaded.");
+		Shader? obj = Assets.Get<Shader>("HawChow.NativeSpectator.Core", bundle, "Assets/TriggerZone.shader") ?? throw new InvalidOperationException("ForgeVisual's zone shader asset is missing.");
 		if (!obj.isSupported)
 		{
 			throw new InvalidOperationException("ForgeVisual's zone shader is not supported on this device.");

@@ -54,7 +54,7 @@ internal static class KeyHandBack
 		if (_lease == null || !_lease.IsHeld)
 		{
 			Reset();
-			_lease = InputLease.Take("NAinfini.ForgeCore");
+			_lease = InputLease.Take("HawChow.NativeSpectator.Core");
 			_lease.Block(Blocked.ToArray());
 		}
 		foreach (Share share in Shares)

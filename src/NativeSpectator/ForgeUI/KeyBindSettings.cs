@@ -127,7 +127,7 @@ internal static class KeyBindSettings
 			if (_builtCount >= 0 && _builtCount != KeyBinds.Book.Count && !_lateReported)
 			{
 				_lateReported = true;
-				Plugin.Error("ui-key-action-s-were-added", "Key action(s) were added after the game built its settings page and are not listed there (" + (KeyBinds.Book.Count - _builtCount) + " of " + KeyBinds.Book.Count + "); register key actions in the package's Load. They keep their saved keys (NAinfini.ForgeCore.keys.cfg).");
+				Plugin.Error("ui-key-action-s-were-added", "Key action(s) were added after the game built its settings page and are not listed there (" + (KeyBinds.Book.Count - _builtCount) + " of " + KeyBinds.Book.Count + "); register key actions in the package's Load. They keep their saved keys (HawChow.NativeSpectator.Core.keys.cfg).");
 			}
 			if (Rows.Count != 0)
 			{
@@ -188,7 +188,7 @@ internal static class KeyBindSettings
 		}
 		if (template == null)
 		{
-			Plugin.Error("ui-games-keyboard-key-page", "The game's keyboard key page has no key row to copy; the mods' key actions are not listed and keep their saved keys (NAinfini.ForgeCore.keys.cfg).");
+			Plugin.Error("ui-games-keyboard-key-page", "The game's keyboard key page has no key row to copy; the mods' key actions are not listed and keep their saved keys (HawChow.NativeSpectator.Core.keys.cfg).");
 			return;
 		}
 		System.Collections.Generic.List<int> order = new System.Collections.Generic.List<int>();
@@ -421,7 +421,7 @@ internal static class KeyBindSettings
 			box.Text.richText = true;
 			box.Text.color = (reading ? MenuLook.Amber : MenuLook.Text);
 			string text = KeyBinds.Display(KeyBinds.Book[row.Action].Effective);
-			NativeUi.SetText(box.Text, reading ? UIKit.Mod("NAinfini.ForgeCore").Text("keys.press") : ((Clashes(row.Action, null) > 0) ? ("<color=#" + MenuLook.Hex(UIKitColors.Alert) + ">!</color> " + text) : text));
+			NativeUi.SetText(box.Text, reading ? UIKit.Mod("HawChow.NativeSpectator.Core").Text("keys.press") : ((Clashes(row.Action, null) > 0) ? ("<color=#" + MenuLook.Hex(UIKitColors.Alert) + ">!</color> " + text) : text));
 		}
 	}
 
@@ -471,7 +471,7 @@ internal static class KeyBindSettings
 		}
 		int index = editing.Action;
 		KeyBindBook.Entry entry = KeyBinds.Book[index];
-		UIKitMod uIKitMod = UIKit.Mod("NAinfini.ForgeCore");
+		UIKitMod uIKitMod = UIKit.Mod("HawChow.NativeSpectator.Core");
 		Rect r = MenuCanvas.BoxIn(editing.Item.transform, editing.Item.GetComponent<BoxCollider2D>() ?? editing.Item.GetComponentInChildren<BoxCollider2D>(includeInactive: true), default(Rect));
 		Rect r2 = Chip(editing);
 		float num = r.Height();
@@ -565,7 +565,7 @@ internal static class KeyBindSettings
 
 	private static string ModeWord(KeyMode mode)
 	{
-		return UIKit.Mod("NAinfini.ForgeCore").Text("keys.mode." + mode.ToString().ToLowerInvariant());
+		return UIKit.Mod("HawChow.NativeSpectator.Core").Text("keys.mode." + mode.ToString().ToLowerInvariant());
 	}
 
 	private static bool SharesGameButton(int action)
@@ -678,7 +678,7 @@ internal static class KeyBindSettings
 				Game.Add((GameName(item.Action, item.Negative), item.Key.ToString(), item.Button));
 			}
 		}
-		UIKitMod uIKitMod = UIKit.Mod("NAinfini.ForgeCore");
+		UIKitMod uIKitMod = UIKit.Mod("HawChow.NativeSpectator.Core");
 		string text = "<color=#" + MenuLook.Hex(MenuLook.Dim) + "><size=75%>";
 		foreach (Row row in Rows)
 		{

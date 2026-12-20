@@ -23,7 +23,7 @@ internal static class ReplicationMisses
 
 	internal static void Start(Action<string> write)
 	{
-		if (Settings.Bind("NAinfini.ForgeCore", "Diagnostics", "ReplicationMisses", value: false, "Writes which replicator key each of the game's Bad packet lines named. For a multiplayer investigation; leave off otherwise.").Value)
+		if (Settings.Bind("HawChow.NativeSpectator.Core", "Diagnostics", "ReplicationMisses", value: false, "Writes which replicator key each of the game's Bad packet lines named. For a multiplayer investigation; leave off otherwise.").Value)
 		{
 			_write = write;
 			Patches.Ensure("Net.ReplicationMisses", typeof(ReplicationMissHook));

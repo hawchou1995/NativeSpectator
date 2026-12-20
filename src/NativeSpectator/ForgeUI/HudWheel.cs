@@ -211,19 +211,19 @@ public sealed class HudWheel : HudWidget
 	{
 		if (_deadZone == null)
 		{
-			_deadZone = Settings.Bind("NAinfini.ForgeCore", "Wheel", "DeadZone", 0.35f, "The radius of a wheel's centre, as a share of the wheel (0.15 to 0.6): releasing the key or clicking there chooses nothing.");
+			_deadZone = Settings.Bind("HawChow.NativeSpectator.Core", "Wheel", "DeadZone", 0.35f, "The radius of a wheel's centre, as a share of the wheel (0.15 to 0.6): releasing the key or clicking there chooses nothing.");
 		}
 		if (_hoverSeconds == null)
 		{
-			_hoverSeconds = Settings.Bind("NAinfini.ForgeCore", "Wheel", "HoverSeconds", 0.08f, "How long a wheel slot takes to lift out under the pointer, in seconds (0 to 0.3).");
+			_hoverSeconds = Settings.Bind("HawChow.NativeSpectator.Core", "Wheel", "HoverSeconds", 0.08f, "How long a wheel slot takes to lift out under the pointer, in seconds (0 to 0.3).");
 		}
 		if (_textScale == null)
 		{
-			_textScale = Settings.Bind("NAinfini.ForgeCore", "Wheel", "TextScale", 1f, "The size of the texts on a wheel, 0.75 to 2.");
+			_textScale = Settings.Bind("HawChow.NativeSpectator.Core", "Wheel", "TextScale", 1f, "The size of the texts on a wheel, 0.75 to 2.");
 		}
 		if (_contrast == null)
 		{
-			_contrast = Settings.Bind("NAinfini.ForgeCore", "Wheel", "HighContrast", value: false, "Draws wheels with solid dark slots, white texts and a white outline round the hovered slot instead of the accent colour.");
+			_contrast = Settings.Bind("HawChow.NativeSpectator.Core", "Wheel", "HighContrast", value: false, "Draws wheels with solid dark slots, white texts and a white outline round the hovered slot instead of the accent colour.");
 		}
 	}
 
@@ -299,7 +299,7 @@ public sealed class HudWheel : HudWidget
 			_openedAt = Frame.UnscaledTime;
 			if (_lease == null || !_lease.IsHeld)
 			{
-				_lease = InputLease.Take("NAinfini.ForgeCore");
+				_lease = InputLease.Take("HawChow.NativeSpectator.Core");
 				_lease.Block(Blocked);
 			}
 			break;

@@ -46,7 +46,7 @@ internal static class BorkenCells
 
 	internal static void Start()
 	{
-		if (!Settings.Bind("NAinfini.ForgeCore", "Logs", "BorkenCellOnce", value: true, "Writes the game's \"Borken cell\" error once per grid cell and level instead of every frame while a player stands outside the rooms.").Value)
+		if (!Settings.Bind("HawChow.NativeSpectator.Core", "Logs", "BorkenCellOnce", value: true, "Writes the game's \"Borken cell\" error once per grid cell and level instead of every frame while a player stands outside the rooms.").Value)
 		{
 			return;
 		}
@@ -58,7 +58,7 @@ internal static class BorkenCells
 			_live = _hooked;
 		};
 		BepInEx.Logging.Logger.Listeners.Add(_watch);
-		Frame.OnUpdate("NAinfini.ForgeCore", delegate
+		Frame.OnUpdate("HawChow.NativeSpectator.Core", delegate
 		{
 			if (!_seen || _hooked)
 			{

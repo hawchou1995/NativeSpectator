@@ -13,11 +13,11 @@ using UnityEngine;
 
 namespace ForgeCore;
 
-[BepInPlugin("NAinfini.ForgeCore", "Forge Core", "1.2.0")]
+[BepInPlugin("HawChow.NativeSpectator.Core", "NativeSpectator Core", "1.2.0")]
 [BepInDependency("dev.gtfomodding.gtfo-api", ">=0.6.1")]
 internal sealed class Plugin : BasePlugin
 {
-	internal const string Id = "NAinfini.ForgeCore";
+	internal const string Id = "HawChow.NativeSpectator.Core";
 
 	internal const string Version = "1.2.0";
 
@@ -26,22 +26,22 @@ internal sealed class Plugin : BasePlugin
 	public override void Load()
 	{
 		ManualLogSource own = base.Log;
-		Settings.Adopt("NAinfini.ForgeCore", base.Config);
+		Settings.Adopt(Id, base.Config);
 		bool development = (ForgeCore.Log.DevelopmentInstalled = DevelopmentInstalled());
-		ForgeCore.Log.Developer = development || Settings.Bind("NAinfini.ForgeCore", "Logging", "DeveloperLogs", value: false, "Write Forge's information and debug lines (startup timings, progress, routine reports) to the BepInEx log. Off: only warnings and errors. Always on while ForgeDevelopment is installed.", delegate(bool on)
+		ForgeCore.Log.Developer = development || Settings.Bind(Id, "Logging", "DeveloperLogs", value: false, "Write NativeSpectator's core information and debug lines to the BepInEx log. Off: only warnings and errors. Always on while ForgeDevelopment is installed.", delegate(bool on)
 		{
 			ForgeCore.Log.Developer = on || development;
 		}).Value;
-		using StartupTiming startupTiming = (ForgeCore.Log.Developer ? new StartupTiming("NAinfini.ForgeCore", own.LogInfo) : null);
+		using StartupTiming startupTiming = (ForgeCore.Log.Developer ? new StartupTiming(Id, own.LogInfo) : null);
 		ForgeCore.Log.Sinks = delegate(string id)
 		{
-			ManualLogSource source = ((id == "NAinfini.ForgeCore") ? own : BepInEx.Logging.Logger.CreateLogSource(id));
+			ManualLogSource source = ((id == Id) ? own : BepInEx.Logging.Logger.CreateLogSource(id));
 			return delegate(string message)
 			{
 				source.LogError(message);
 			};
 		};
-		Logger = ForgeCore.Log.For("NAinfini.ForgeCore");
+		Logger = ForgeCore.Log.For(Id);
 		PatchManager.ResolvePatcher += Hooks.Resolve;
 		SharedNativeBodies.Notice = delegate(string message)
 		{
@@ -55,13 +55,13 @@ internal sealed class Plugin : BasePlugin
 		{
 			Logger.ErrorOnce("core-hook-bridge-mismatch", text);
 		}
-		Store.Root = Path.Combine(Paths.BepInExRootPath, "ForgeCore", "Store");
-		FileHashes.CacheFile = Path.Combine(Paths.CachePath, "ForgeCore", "file-sha256.txt");
+		Store.Root = Path.Combine(Paths.BepInExRootPath, "NativeSpectator", "Store");
+		FileHashes.CacheFile = Path.Combine(Paths.CachePath, "NativeSpectator", "file-sha256.txt");
 		AppDomain.CurrentDomain.ProcessExit += delegate
 		{
 			Store.Flush();
 		};
-		Net.Node = new NetNode(new GtfoTransport(), "NAinfini.ForgeCore")
+		Net.Node = new NetNode(new GtfoTransport(), Id)
 		{
 			Clock = () => Time.time
 		};

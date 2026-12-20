@@ -11,7 +11,7 @@ public static class Patches
 {
 	internal sealed record Fix(PatchKinds Kind, MethodInfo Method, MethodBase[] Targets);
 
-	private static readonly Harmony Harmony = new Harmony("NAinfini.ForgeCore");
+	private static readonly Harmony Harmony = new Harmony(Plugin.Id);
 
 	private static readonly Dictionary<string, string> Missing = new Dictionary<string, string>(StringComparer.Ordinal);
 

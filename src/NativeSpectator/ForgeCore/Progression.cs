@@ -167,7 +167,7 @@ public static class Progression
 		if (!_pumping)
 		{
 			_pumping = true;
-			Frame.OnUpdate("NAinfini.ForgeCore", Deliver);
+			Frame.OnUpdate("HawChow.NativeSpectator.Core", Deliver);
 		}
 		return true;
 	}

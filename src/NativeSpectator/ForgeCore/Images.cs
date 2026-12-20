@@ -57,7 +57,7 @@ public static class Images
 		if (!_pumping)
 		{
 			_pumping = true;
-			Frame.OnUpdate("NAinfini.ForgeCore", Pump);
+			Frame.OnUpdate("HawChow.NativeSpectator.Core", Pump);
 		}
 		return job2;
 	}

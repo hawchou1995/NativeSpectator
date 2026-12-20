@@ -59,17 +59,17 @@ public static class Bundles
 
 	internal static BundleHandle? RegisterBuiltIn(string key, byte[] bytes)
 	{
-		string text = Refuse("NAinfini.ForgeCore", "Forge", builtIn: true);
+		string text = Refuse("HawChow.NativeSpectator.Core", "Forge", builtIn: true);
 		if (text != null)
 		{
-			return Fail("NAinfini.ForgeCore", "Forge", text);
+			return Fail("HawChow.NativeSpectator.Core", "Forge", text);
 		}
-		AssetBundle assetBundle = Assets.LoadBytes("NAinfini.ForgeCore", key, bytes);
+		AssetBundle assetBundle = Assets.LoadBytes("HawChow.NativeSpectator.Core", key, bytes);
 		if (!(assetBundle == null))
 		{
-			return Adopt("NAinfini.ForgeCore", "Forge", assetBundle, key);
+			return Adopt("HawChow.NativeSpectator.Core", "Forge", assetBundle, key);
 		}
-		return Fail("NAinfini.ForgeCore", "Forge", "the embedded bundle " + key + " could not be loaded (see the error above)");
+		return Fail("HawChow.NativeSpectator.Core", "Forge", "the embedded bundle " + key + " could not be loaded (see the error above)");
 	}
 
 	public static bool TryGet(string pack, out BundleHandle bundle)
@@ -129,7 +129,7 @@ public static class Bundles
 
 	private static BundleHandle? Fail(string modId, string pack, string why)
 	{
-		Log.For(string.IsNullOrEmpty(modId) ? "NAinfini.ForgeCore" : modId).ErrorOnce("visual-pack-not-registered", "ForgeVisual pack " + pack + " was not registered: " + why + ".");
+		Log.For(string.IsNullOrEmpty(modId) ? "HawChow.NativeSpectator.Core" : modId).ErrorOnce("visual-pack-not-registered", "ForgeVisual pack " + pack + " was not registered: " + why + ".");
 		return null;
 	}
 }

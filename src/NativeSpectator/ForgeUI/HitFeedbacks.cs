@@ -49,11 +49,11 @@ internal static class HitFeedbacks
 		LocalHits.Ensure();
 		if (_enabled == null)
 		{
-			_enabled = Settings.Bind("NAinfini.ForgeCore", "HitFeedback", "Enabled", value: true, "Shows the damage numbers, hit marker and kill marks that mods such as Forge Frames switch on. Turn off to hide them in every mod.");
+			_enabled = Settings.Bind("HawChow.NativeSpectator.Core", "HitFeedback", "Enabled", value: true, "Shows the damage numbers, hit marker and kill marks that mods such as Forge Frames switch on. Turn off to hide them in every mod.");
 		}
 		if (_view == null)
 		{
-			_view = Hud.Add(ModIds.Join("NAinfini.ForgeCore", "HitFeedback"), new HitFeedbackView(), new HudSlot(HudRegion.World));
+			_view = Hud.Add(ModIds.Join("HawChow.NativeSpectator.Core", "HitFeedback"), new HitFeedbackView(), new HudSlot(HudRegion.World));
 			if (_view == null)
 			{
 				return null;

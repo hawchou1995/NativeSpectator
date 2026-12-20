@@ -5,7 +5,7 @@ namespace ForgeUI;
 
 internal static class PatchGroups
 {
-	private static readonly LazyGroups<PatchGroup> Groups = Patches.Groups("NAinfini.ForgeCore", delegate(Type type)
+	private static readonly LazyGroups<PatchGroup> Groups = Patches.Groups("HawChow.NativeSpectator.Core", delegate(Type type)
 	{
 		object[] customAttributes = type.GetCustomAttributes(typeof(PatchGroupAttribute), inherit: false);
 		return (customAttributes == null || customAttributes.Length <= 0) ? null : new PatchGroup?(((PatchGroupAttribute)customAttributes[0]).Group);

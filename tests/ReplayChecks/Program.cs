@@ -17,14 +17,12 @@ void Reject<T>(Action action, string name) where T : Exception
 	throw new InvalidOperationException(name);
 }
 
-// Task 4: HawCore compat bridge - degrade, legacy fallback, dedupe and authority suppression.
+// HawCore is the required runtime front door. ForgeCore presence must never make a missing HawCore acceptable.
 var compatLogs = new System.Collections.Generic.List<string>();
 var compatDisabled = ForgeCoreCompatBridge.Attach(() => null, false, compatLogs.Add);
-Check(compatDisabled.Source == CompatSource.Disabled && compatLogs.Count == 1 && !compatDisabled.AllowBroadcast("k1", false), "compat: no HawCore and no ForgeCore disables safely");
-var compatLegacy = ForgeCoreCompatBridge.Attach(() => null, true, compatLogs.Add);
-Check(compatLegacy.Source == CompatSource.ForgeCoreLegacy && compatLogs.Count == 2, "compat: missing HawCore falls back to legacy ForgeCore");
-Check(compatLegacy.AllowBroadcast("k1", false) && !compatLegacy.AllowBroadcast("k1", false), "compat: legacy ForgeCore path deduplicates by business key");
-Check(!compatLegacy.AllowBroadcast("k2", true), "compat: HawCore authority suppresses the ForgeCore broadcast");
+Check(compatDisabled.Source == CompatSource.Disabled && compatLogs.Count == 1 && !compatDisabled.AllowBroadcast("k1", false), "compat: no HawCore disables safely");
+var compatForgeCorePresent = ForgeCoreCompatBridge.Attach(() => null, true, compatLogs.Add);
+Check(compatForgeCorePresent.Source == CompatSource.Disabled && compatLogs.Count == 2 && !compatForgeCorePresent.AllowBroadcast("k1", false), "compat: ForgeCore cannot replace required HawCore");
 var compatHaw = ForgeCoreCompatBridge.Attach(() => new object(), true, compatLogs.Add);
 Check(compatHaw.Source == CompatSource.HawCore && compatLogs.Count == 3, "compat: present HawCore selects the HawCore path");
 Check(compatHaw.AllowBroadcast("k1", false) && !compatHaw.AllowBroadcast("k1", false), "compat: HawCore path deduplicates by business key");
@@ -34,17 +32,18 @@ compatHaw.BeginRound("r2");
 Check(!compatHaw.AllowBroadcast("", false), "compat: empty business key is refused");
 compatLogs.Clear();
 var compatThrown = ForgeCoreCompatBridge.Attach(() => throw new InvalidOperationException("probe"), true, compatLogs.Add);
-Check(compatThrown.Source == CompatSource.ForgeCoreLegacy && compatLogs.Count == 2, "compat: throwing probe degrades to legacy ForgeCore");
+Check(compatThrown.Source == CompatSource.Disabled && compatLogs.Count == 2, "compat: failed HawCore probe stays disabled");
 Check(ForgeCoreCompatBridge.DiscoverHawCore(new[] { typeof(ForgeCoreCompatBridge).Assembly }) == null, "compat: discovery without HawCore plugin returns null");
 var readyService = new ReadyService();
 var compatReady = ForgeCoreCompatBridge.Attach(() => readyService, true, compatLogs.Add);
 Check(compatReady.Source == CompatSource.HawCore && compatReady.HawCoreAuthoritative, "compat: Ready HawCore is authoritative");
 Check(!compatReady.AllowBroadcast("hs|1|1"), "compat: authoritative HawCore suppresses every ForgeCore send");
-var compatLegacy2 = ForgeCoreCompatBridge.Attach(() => null, true, compatLogs.Add);
-Check(!compatLegacy2.HawCoreAuthoritative && compatLegacy2.AllowBroadcast("hs|1|1") && !compatLegacy2.AllowBroadcast("hs|1|1"), "compat: legacy ForgeCore sends once per key");
+var compatReadyNotAuthority = new NotReadyService();
+var compatLegacy2 = ForgeCoreCompatBridge.Attach(() => compatReadyNotAuthority, true, compatLogs.Add);
+Check(!compatLegacy2.HawCoreAuthoritative && compatLegacy2.AllowBroadcast("hs|1|1") && !compatLegacy2.AllowBroadcast("hs|1|1"), "compat: HawCore not-ready path deduplicates safely");
 compatLegacy2.BeginRound("hs-2");
 Check(compatLegacy2.AllowBroadcast("hs|1|1"), "compat: new round clears HostSync dedupe");
-var compatDisabled2 = ForgeCoreCompatBridge.Attach(() => null, false, compatLogs.Add);
+var compatDisabled2 = ForgeCoreCompatBridge.Attach(() => null, true, compatLogs.Add);
 Check(!compatDisabled2.AllowBroadcast("hs|1|2"), "compat: disabled bridge suppresses ForgeCore send");
 
 var metadata = new ReplayHeader
@@ -239,4 +238,9 @@ namespace ForgeReplay
 internal sealed class ReadyService
 {
 	public bool IsReady => true;
+}
+
+internal sealed class NotReadyService
+{
+	public bool IsReady => false;
 }

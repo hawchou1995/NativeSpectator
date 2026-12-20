@@ -119,7 +119,7 @@ internal static class Assets
 		AudioFailure? audioFailure = null;
 		if (!AudioKit.Ready)
 		{
-			audioFailure = new AudioFailure(AudioError.NotReady, "ForgeAudio is not loaded; add [BepInDependency(\"NAinfini.ForgeCore\")] to your plugin.");
+			audioFailure = new AudioFailure(AudioError.NotReady, "ForgeAudio is not loaded; ensure the NativeSpectator Core runtime is loaded before your plugin.");
 		}
 		else if (!AudioKit.OnMainThread)
 		{

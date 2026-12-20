@@ -364,14 +364,14 @@ internal static class ScreenStack
 			return;
 		}
 		_autoGeneration = ScreenLayer.Generation;
-		LandingWork.Add("NAinfini.ForgeCore", "screen-effects-build", delegate
+		LandingWork.Add("HawChow.NativeSpectator.Core", "screen-effects-build", delegate
 		{
 			if (!_failed)
 			{
 				Build();
 			}
 		});
-		LandingWork.Add("NAinfini.ForgeCore", "screen-effects-draw", delegate
+		LandingWork.Add("HawChow.NativeSpectator.Core", "screen-effects-draw", delegate
 		{
 			if (!_failed)
 			{

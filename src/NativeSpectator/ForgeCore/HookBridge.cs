@@ -40,7 +40,7 @@ internal static class HookBridge
 			if (_writer == null)
 			{
 				MethodInfo original = HookBridgeBackend.Generator() ?? throw new NotSupportedException("native-hook-bridge-backend-unavailable");
-				Harmony harmony = new Harmony("NAinfini.ForgeCore.bridge");
+				Harmony harmony = new Harmony(Plugin.Id + ".bridge");
 				harmony.Patch(original, null, new HarmonyMethod(typeof(HookBridge), "AfterBridge"));
 				_writer = harmony;
 			}

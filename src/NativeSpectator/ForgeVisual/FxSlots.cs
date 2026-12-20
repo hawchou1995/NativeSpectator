@@ -46,7 +46,7 @@ public sealed class FxSlots
 		}
 		if (_reported.Add(slot))
 		{
-			Log.For((_modId.Length == 0) ? "NAinfini.ForgeCore" : _modId).Error("visual-slot-missing", "effect slot " + slot + " is not in the loaded slot table: the moment draws nothing.");
+			Log.For((_modId.Length == 0) ? "HawChow.NativeSpectator.Core" : _modId).Error("visual-slot-missing", "effect slot " + slot + " is not in the loaded slot table: the moment draws nothing.");
 		}
 		return FxHandle.Nothing;
 	}

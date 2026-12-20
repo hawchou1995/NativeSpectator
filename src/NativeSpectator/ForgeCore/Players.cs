@@ -89,7 +89,7 @@ public static class Players
 			if (!_watching)
 			{
 				_watching = true;
-				Frame.OnUpdate("NAinfini.ForgeCore", Watch);
+				Frame.OnUpdate("HawChow.NativeSpectator.Core", Watch);
 				GameEvents.LevelEnded += ForgetMotion;
 			}
 		}

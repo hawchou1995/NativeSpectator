@@ -25,7 +25,7 @@ internal static class Language
 
 	internal static void Bind()
 	{
-		_setting = Settings.Bind("NAinfini.ForgeCore", "Language", "Language", "Auto", "The language of the texts mods show through ForgeUI: Auto follows the game's language; or a language code such as zh or en. A language a mod has no file for shows its English texts.");
+		_setting = Settings.Bind("HawChow.NativeSpectator.Core", "Language", "Language", "Auto", "The language of the texts mods show through ForgeUI: Auto follows the game's language; or a language code such as zh or en. A language a mod has no file for shows its English texts.");
 		_setting.SettingChanged += delegate
 		{
 			Apply();
@@ -105,7 +105,7 @@ internal static class Language
 	{
 		string modId2 = modId;
 		string text = null;
-		if (modId2 == "NAinfini.ForgeCore")
+		if (modId2 == "HawChow.NativeSpectator.Core")
 		{
 			text = Path.Combine(Path.GetDirectoryName(typeof(Plugin).Assembly.Location), "lang");
 		}

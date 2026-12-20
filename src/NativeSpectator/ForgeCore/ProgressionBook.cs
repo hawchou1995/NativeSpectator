@@ -35,7 +35,7 @@ internal static class ProgressionBook
 
 	internal const string Version = "1.0.0";
 
-	private const string ModId = "NAinfini.ForgeCore";
+	private const string ModId = "HawChow.NativeSpectator.Core";
 
 	private static readonly Dictionary<uint, File> Loaded = new Dictionary<uint, File>();
 
@@ -51,7 +51,7 @@ internal static class ProgressionBook
 			return value;
 		}
 		string path = PathOf(rundownId);
-		StoreRead<File> storeRead = Store.Read<File>("NAinfini.ForgeCore", path, report: false);
+		StoreRead<File> storeRead = Store.Read<File>("HawChow.NativeSpectator.Core", path, report: false);
 		File value2 = storeRead.Value;
 		string text;
 		if (value2 == null)
@@ -86,12 +86,12 @@ internal static class ProgressionBook
 		try
 		{
 			System.IO.File.Move(path, text);
-			Log.For("NAinfini.ForgeCore").Error("core-progression-file-unreadable", "Progression file " + path + " cannot be read (" + why + "); it was moved to " + text + " and this Rundown starts with no progress.");
+			Log.For("HawChow.NativeSpectator.Core").Error("core-progression-file-unreadable", "Progression file " + path + " cannot be read (" + why + "); it was moved to " + text + " and this Rundown starts with no progress.");
 			return true;
 		}
 		catch (Exception ex) when (((ex is IOException || ex is UnauthorizedAccessException) ? 1 : 0) != 0)
 		{
-			Log.For("NAinfini.ForgeCore").Error("core-progression-file-unreadable", "Progression file " + path + " cannot be read (" + why + ") and could not be moved aside (" + ex.Message + "); this Rundown shows no progress and none is saved this session.");
+			Log.For("HawChow.NativeSpectator.Core").Error("core-progression-file-unreadable", "Progression file " + path + " cannot be read (" + why + ") and could not be moved aside (" + ex.Message + "); this Rundown shows no progress and none is saved this session.");
 			return false;
 		}
 	}
@@ -135,7 +135,7 @@ internal static class ProgressionBook
 			{
 				value.noBooster++;
 			}
-			Store.Write("NAinfini.ForgeCore", PathOf(clear.RundownId), file);
+			Store.Write("HawChow.NativeSpectator.Core", PathOf(clear.RundownId), file);
 		}
 	}
 
@@ -145,7 +145,7 @@ internal static class ProgressionBook
 		if (file.CanSave)
 		{
 			file.expeditions.Clear();
-			Store.Write("NAinfini.ForgeCore", PathOf(rundownId), file);
+			Store.Write("HawChow.NativeSpectator.Core", PathOf(rundownId), file);
 		}
 	}
 

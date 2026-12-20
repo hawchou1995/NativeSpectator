@@ -55,7 +55,7 @@ internal static class ConfirmDialogs
 		RegisterKeys();
 		if (_view == null)
 		{
-			_view = Hud.Add(ModIds.Join("NAinfini.ForgeCore", "Confirm"), new ConfirmView(), new HudSlot(HudRegion.World));
+			_view = Hud.Add(ModIds.Join("HawChow.NativeSpectator.Core", "Confirm"), new ConfirmView(), new HudSlot(HudRegion.World));
 		}
 	}
 

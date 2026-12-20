@@ -4,15 +4,14 @@ using System.Reflection;
 
 namespace ForgeReplay;
 
-// Task 4: the HawCore front door and ForgeCore compatibility boundary. HawCore is preferred when a
-// loaded HawCore plugin exposes its consumer API; otherwise the existing ForgeCore path continues. When
-// neither is available the bridge reports Disabled and refuses broadcasts instead of throwing.
-// Dedupe is per round and business key: a duplicate broadcast, or any ForgeCore broadcast while
-// HawCore holds authoritative data, is suppressed so events/UI appear once.
+// HawCore is the required front door. The embedded ForgeCore implementation remains an internal
+// runtime for replay UI and game hooks, and an installed external ForgeCore may coexist.
+// A missing HawCore never falls back to ForgeCore because the package declares HawCore as required.
+// Dedupe is per round and business key so a HawCore-authoritative event is emitted once.
+// Broadcasts are suppressed while HawCore holds authoritative data.
 internal enum CompatSource
 {
     HawCore,
-    ForgeCoreLegacy,
     Disabled
 }
 
@@ -56,26 +55,36 @@ internal sealed class ForgeCoreCompatBridge
         }
         catch (Exception error)
         {
-            log?.Invoke("[COMPAT] HawCore probe failed (" + error.GetType().Name + "); using ForgeCore legacy path.");
+            log?.Invoke("[COMPAT] HawCore probe failed (" + error.GetType().Name + "); required HawCore is unavailable.");
         }
 
         var bridge = new ForgeCoreCompatBridge { HawCoreConsumer = service };
         if (service != null)
         {
             bridge.Source = CompatSource.HawCore;
-            log?.Invoke("[COMPAT] attached HawCore; ForgeCore broadcasts are deduplicated and suppressed while HawCore is authoritative.");
+            log?.Invoke(forgeCorePresent
+                ? "[COMPAT] attached HawCore; external ForgeCore can coexist with the private NativeSpectator core."
+                : "[COMPAT] attached HawCore; NativeSpectator uses its private core runtime.");
+            return bridge;
         }
-        else if (forgeCorePresent)
-        {
-            bridge.Source = CompatSource.ForgeCoreLegacy;
-            log?.Invoke("[COMPAT] HawCore is not loaded; NativeSpectator keeps the legacy ForgeCore path.");
-        }
-        else
-        {
-            bridge.Source = CompatSource.Disabled;
-            log?.Invoke("[COMPAT] neither HawCore nor ForgeCore is available; spectator compatibility is safely disabled.");
-        }
+
+        bridge.Source = CompatSource.Disabled;
+        log?.Invoke(forgeCorePresent
+            ? "[COMPAT] HawCore is required; external ForgeCore cannot replace it, spectator features are disabled."
+            : "[COMPAT] HawCore is required and unavailable, spectator features are disabled.");
         return bridge;
+    }
+
+    internal static bool HasExternalForgeCore()
+    {
+        foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (string.Equals(assembly.GetName().Name, "ForgeCore", StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     internal void BeginRound(string roundId)
@@ -139,8 +148,8 @@ internal sealed class ForgeCoreCompatBridge
             }
             catch
             {
-                // An unreadable HawCore entry is treated as absent; the legacy path stays available.
-            }
+                // An unreadable HawCore entry is treated as absent. The required dependency gate keeps the bridge disabled.
+        }
         }
         return null;
     }

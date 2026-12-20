@@ -72,7 +72,7 @@ public static class CameraFacing
 		Followers.Add(follower);
 		if (_preCull == null)
 		{
-			_preCull = Frame.OnPreCull("NAinfini.ForgeCore", PreCull);
+			_preCull = Frame.OnPreCull("HawChow.NativeSpectator.Core", PreCull);
 		}
 		return follower;
 	}
