@@ -12,9 +12,15 @@ using GTFO.API;
 
 namespace ForgeReplay;
 
+#if FORGECORE_EXTERNAL
+[BepInPlugin("NAinfini.ForgeReplay", "NativeSpectator 0.4.2 (Forge Replay, external ForgeCore 1.2.1)", "1.1.0")]
+[BepInDependency("NAinfini.ForgeCore", ">=1.2.1")]
+#else
 [BepInPlugin("NAinfini.ForgeReplay", "NativeSpectator 0.4.2 (Forge Replay)", "1.1.0")]
 [BepInDependency("NAinfini.ForgeCore", ">=1.2.0")]
+#endif
 [BepInDependency("dev.gtfomodding.gtfo-api", ">=0.6.1")]
+[BepInDependency(ForgeCoreCompatBridge.HawCoreGuid, BepInDependency.DependencyFlags.SoftDependency)]
 internal sealed class Plugin : BasePlugin
 {
 	internal const string Id = "NAinfini.ForgeReplay";
@@ -32,6 +38,8 @@ internal sealed class Plugin : BasePlugin
 	internal static string? UnusableFolder;
 
 	internal static ModLog Logger { get; private set; } = null;
+
+	internal static ForgeCoreCompatBridge Compat { get; private set; } = null;
 
 	internal static Action<string> Notice { get; private set; } = delegate
 	{
@@ -52,6 +60,7 @@ internal sealed class Plugin : BasePlugin
 	public override void Load()
 	{
 		Logger = ForgeCore.Log.For("NAinfini.ForgeReplay");
+		Compat = ForgeCoreCompatBridge.Attach(ForgeCoreCompatBridge.DiscoverHawCore, true, message => base.Log.LogInfo(message));
 		ManualLogSource own = base.Log;
 		Notice = delegate(string message)
 		{

@@ -21,7 +21,16 @@ function Get-EntryList($Module) {
     foreach ($type in $Module.Types) {
         foreach ($attr in $type.CustomAttributes) {
             if ($attr.AttributeType.Name -in 'BepInPlugin','BepInDependency') {
-                "$($type.FullName) $($attr.AttributeType.Name) $($attr.ConstructorArguments.Value -join '|')"
+                $values = @()
+                $arguments = @($attr.ConstructorArguments | Where-Object { $null -ne $_ })
+                if ($arguments.Count -gt 0) {
+                    $values = @($arguments | ForEach-Object { $_.Value })
+                } elseif ($attr.GetBlob().Length -gt 2) {
+                    # Some enum-argument attribute constructors surface as zero ConstructorArguments in this
+                    # Cecil build even though the blob is valid; keep the raw blob so the entry still prints.
+                    $values = @('blob:' + [BitConverter]::ToString($attr.GetBlob()))
+                }
+                "$($type.FullName) $($attr.AttributeType.Name) $($values -join '|')"
             }
         }
     }

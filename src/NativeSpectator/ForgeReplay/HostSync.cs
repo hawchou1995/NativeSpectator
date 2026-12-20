@@ -110,6 +110,8 @@ internal static class HostSync
 	private static bool _resnap;
 
 	private static bool _linked;
+	private static int _syncRound;
+	private static int _syncGate;
 
 	private static readonly Receiver Sink = new Receiver();
 
@@ -244,6 +246,13 @@ internal static class HostSync
 
 	private static void Send(byte[] packet)
 	{
+		// ForgeCore broadcast gate: HawCore Ready+authoritative suppresses the ForgeCore send;
+		// legacy ForgeCore sends each key once; Disabled sends nothing.
+		var compat = Plugin.Compat;
+		if (compat != null && !compat.AllowBroadcast("hostsync|" + _syncRound + "|" + System.Threading.Interlocked.Increment(ref _syncGate)))
+		{
+			return;
+		}
 		_records.Broadcast(packet);
 	}
 
@@ -310,6 +319,8 @@ internal static class HostSync
 
 	internal static void RecordingStarted()
 	{
+		_syncRound++;
+		Plugin.Compat?.BeginRound("hostsync-" + _syncRound);
 		Out.Reset();
 		_resnap = true;
 		_snapshotMs = 0u;

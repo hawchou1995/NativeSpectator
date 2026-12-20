@@ -7,6 +7,9 @@ using ChainedPuzzles;
 using Enemies;
 using ForgeAudio;
 using ForgeCore;
+#if FORGECORE_EXTERNAL
+using ChunkLog = ForgeReplay.CompatChunks.ChunkLog;
+#endif
 using ForgeUI;
 using GameData;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;

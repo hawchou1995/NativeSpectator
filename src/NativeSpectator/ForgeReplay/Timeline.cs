@@ -2,6 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using ForgeCore;
+#if FORGECORE_EXTERNAL
+using ChunkInfo = ForgeReplay.CompatChunks.ChunkInfo;
+using ChunkReader = ForgeReplay.CompatChunks.ChunkReader;
+#endif
 
 namespace ForgeReplay;
 

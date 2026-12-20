@@ -1,7 +1,11 @@
 using System;
 using System.IO;
 
+#if FORGECORE_EXTERNAL
+namespace ForgeReplay.CompatChunks;
+#else
 namespace ForgeCore;
+#endif
 
 public static class ChunkLog
 {

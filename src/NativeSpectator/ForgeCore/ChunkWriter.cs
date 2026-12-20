@@ -3,7 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 
+#if FORGECORE_EXTERNAL
+namespace ForgeReplay.CompatChunks;
+#else
 namespace ForgeCore;
+#endif
 
 public sealed class ChunkWriter
 {

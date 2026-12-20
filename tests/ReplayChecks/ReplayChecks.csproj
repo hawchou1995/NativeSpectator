@@ -8,9 +8,10 @@
   <!-- Run the production algorithms without loading the plugin or GTFO. -->
   <ItemGroup>
     <Compile Include="$(SourceRootDir)/ForgeCore/Chunk*.cs;$(SourceRootDir)/ForgeCore/Png.cs" LinkBase="Core" />
-    <Compile Include="$(SourceRootDir)/ForgeReplay/PlaybackClock.cs;$(SourceRootDir)/ForgeReplay/SoundTier.cs;$(SourceRootDir)/ForgeReplay/ModDifference.cs;$(SourceRootDir)/ForgeReplay/PluginEntry.cs" LinkBase="Replay" />
+    <Compile Include="$(SourceRootDir)/ForgeReplay/PlaybackClock.cs;$(SourceRootDir)/ForgeReplay/SoundTier.cs;$(SourceRootDir)/ForgeReplay/ModDifference.cs;$(SourceRootDir)/ForgeReplay/PluginEntry.cs;$(SourceRootDir)/ForgeReplay/HawCoreCompat.cs" LinkBase="Replay" />
     <Compile Include="$(SourceRootDir)/ForgeReplay/SpectatorLobby.Ready.cs" LinkBase="Replay" />
     <Compile Include="$(SourceRootDir)/ForgeCore/Compact.cs" LinkBase="Core" />
     <Compile Include="$(SourceRootDir)/ForgeReplay/ReplayHeader.cs;$(SourceRootDir)/ForgeReplay/NamedHash.cs;$(SourceRootDir)/ForgeReplay/ContentEntry.cs;$(SourceRootDir)/ForgeReplay/PlayerEntry.cs;$(SourceRootDir)/ForgeReplay/StartMode.cs" LinkBase="Replay" />
+    <Compile Include="$(SourceRootDir)/ForgeReplay/Timeline.cs;$(SourceRootDir)/ForgeReplay/WorldState.cs;$(SourceRootDir)/ForgeReplay/SampleDecoder.cs;$(SourceRootDir)/ForgeReplay/Record.cs;$(SourceRootDir)/ForgeReplay/RecordKind.cs;$(SourceRootDir)/ForgeReplay/StateKey.cs;$(SourceRootDir)/ForgeReplay/BlockRecord.cs;$(SourceRootDir)/ForgeReplay/Pose.cs;$(SourceRootDir)/ForgeReplay/PlayerKit.cs;$(SourceRootDir)/ForgeReplay/ItemSpawned.cs;$(SourceRootDir)/ForgeReplay/PayloadReader.cs;$(SourceRootDir)/ForgeReplay/PayloadWriter.cs;$(SourceRootDir)/ForgeReplay/EventKind.cs;$(SourceRootDir)/ForgeReplay/PoseTrackId.cs;$(SourceRootDir)/ForgeReplay/ShownCodec.cs;$(SourceRootDir)/ForgeReplay/TrackedStateRecord.cs;$(SourceRootDir)/ForgeReplay/TrackedRecord.cs;$(SourceRootDir)/ForgeReplay/ShownSoundRecord.cs;$(SourceRootDir)/ForgeReplay/ShownPoseRecord.cs;$(SourceRootDir)/ForgeReplay/ShownFxRecord.cs;$(SourceRootDir)/ForgeReplay/ShownModelRecord.cs" LinkBase="Replay" />
   </ItemGroup>
 </Project>

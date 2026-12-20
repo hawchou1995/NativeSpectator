@@ -6,6 +6,10 @@ using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
 using ForgeCore;
+#if FORGECORE_EXTERNAL
+using ChunkLog = ForgeReplay.CompatChunks.ChunkLog;
+using ChunkWriter = ForgeReplay.CompatChunks.ChunkWriter;
+#endif
 using ForgeVisual;
 using Gear;
 using Player;

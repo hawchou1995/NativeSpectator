@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using BoosterImplants;
 using ForgeCore;
+#if FORGECORE_EXTERNAL
+using ChunkWriter = ForgeReplay.CompatChunks.ChunkWriter;
+#endif
 using Gear;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppSystem.Collections.Generic;
