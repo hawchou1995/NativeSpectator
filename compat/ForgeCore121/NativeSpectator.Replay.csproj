@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Standalone ForgeReplay build against an installed ForgeCore 1.2.1 (NAinfini-ForgeCore).
+       The default integrated build stays in src/NativeSpectator/NativeSpectator.csproj. -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <AssemblyName>NativeSpectator.Replay</AssemblyName>
+    <RootNamespace>ForgeReplay</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>annotations</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Deterministic>true</Deterministic>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+    <DefineConstants>$(DefineConstants);FORGECORE_EXTERNAL</DefineConstants>
+    <GTFO_API_DLL Condition="'$(GTFO_API_DLL)' == ''">$(BEPINEX_DIR)/plugins/GTFOModding-GTFO_API/GTFO-API.dll</GTFO_API_DLL>
+    <EXT_FORGECORE Condition="'$(EXT_FORGECORE)' == ''">$(BEPINEX_DIR)/plugins/NAinfini-ForgeCore/ForgeCore/ForgeCore.dll</EXT_FORGECORE>
+  </PropertyGroup>
+
+  <Target Name="CheckLocalReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(BEPINEX_DIR)' == '' or !Exists('$(BEPINEX_DIR)/core/BepInEx.Unity.IL2CPP.dll')"
+           Text="Set BEPINEX_DIR to the profile's BepInEx directory. See README.md." />
+    <Error Condition="!Exists('$(BEPINEX_DIR)/interop/Modules-ASM.dll')" Text="Missing GTFO interop assemblies. Launch the modded profile once to generate them." />
+    <Error Condition="!Exists('$(GTFO_API_DLL)')" Text="Set GTFO_API_DLL to the path of GTFO-API.dll (0.6.1)." />
+    <Error Condition="!Exists('$(EXT_FORGECORE)')" Text="Set EXT_FORGECORE to the standalone ForgeCore 1.2.1 ForgeCore.dll." />
+  </Target>
+
+  <ItemGroup>
+    <Compile Include="../../src/NativeSpectator/ForgeReplay/**/*.cs" LinkBase="ForgeReplay" />
+    <Compile Include="../../src/NativeSpectator/ForgeCore/ChunkInfo.cs;../../src/NativeSpectator/ForgeCore/ChunkLog.cs;../../src/NativeSpectator/ForgeCore/ChunkLogFormatException.cs;../../src/NativeSpectator/ForgeCore/ChunkReader.cs;../../src/NativeSpectator/ForgeCore/ChunkWriter.cs" LinkBase="CompatChunks" />
+    <Compile Include="../../src/NativeSpectator/Steamworks/**/*.cs" LinkBase="Steamworks" />
+    <Compile Include="../../src/NativeSpectator/NativeSpectator/EmbeddedAudioDependency.cs" LinkBase="NativeSpectator" />
+    <Compile Include="../../src/NativeSpectator/Properties/AssemblyInfo.cs" LinkBase="Properties" />
+    <EmbeddedResource Include="../../src/NativeSpectator/Embedded/NVorbis.dll" LogicalName="NativeSpectator.Dependencies.NVorbis.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <CoreLib Include="0Harmony;BepInEx.Core;BepInEx.Unity.IL2CPP;Il2CppInterop.Common;Il2CppInterop.Runtime;Iced;Mono.Cecil;MonoMod.RuntimeDetour;MonoMod.Utils;SemanticVersioning" />
+    <GameLib Include="CellSound-ASM;DropServerSDK-ASM;GlobalFramework-ASM;Il2Cppmscorlib;Il2CppSystem.Core;Modules-ASM;Plugins-ASM;Shards-ASM;SNet_ASM;Utils-ASM;Wwise-ASM" />
+    <GameLib Include="Unity.TextMeshPro;UnityEngine.UI;UnityEngine.AIModule;UnityEngine.AnimationModule;UnityEngine.AssetBundleModule;UnityEngine.AudioModule;UnityEngine.CoreModule;UnityEngine.ImageConversionModule;UnityEngine.InputLegacyModule;UnityEngine.ParticleSystemModule;UnityEngine.Physics2DModule;UnityEngine.PhysicsModule;UnityEngine.TextCoreModule;UnityEngine.TextRenderingModule" />
+    <Reference Include="@(CoreLib->'$(BEPINEX_DIR)/core/%(Identity).dll')" Private="false" />
+    <Reference Include="@(GameLib->'$(BEPINEX_DIR)/interop/%(Identity).dll')" Private="false" />
+    <Reference Include="GTFO-API" HintPath="$(GTFO_API_DLL)" Private="false" />
+    <Reference Include="NVorbis" HintPath="../../src/NativeSpectator/Embedded/NVorbis.dll" Private="false" />
+    <Reference Include="ForgeCore" HintPath="$(EXT_FORGECORE)" Private="false" />
+  </ItemGroup>
+</Project>

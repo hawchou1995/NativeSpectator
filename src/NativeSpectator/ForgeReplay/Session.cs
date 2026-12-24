@@ -58,6 +58,21 @@ internal static class Session
 
 	private static readonly ConcurrentQueue<ReplayEntry> Closed = new ConcurrentQueue<ReplayEntry>();
 
+	// Hot reload state: a level is active between BuildDone and LevelCleanup. The header is
+	// cached for the whole level so disabling then re-enabling starts a new segment in the
+	// same level without rebuilding the level.
+	private static LevelId _levelId;
+
+	private static bool _levelActive;
+
+	private static bool _settled;
+
+	private static string? _failedFolder;
+
+	private static ReplayHeader? _cachedHeader;
+
+	private static string _activeFolder = "";
+
 	internal static ReplayHeader? Header { get; private set; }
 
 	internal static string? FilePath { get; private set; }
@@ -132,8 +147,14 @@ internal static class Session
 
 	internal static void BuildDone()
 	{
+		_settled = false;
 		_header = null;
-		if (!Plugin.RecordingAllowed)
+		_levelActive = false;
+		_cachedHeader = null;
+		_failedFolder = null;
+		// The per-process no-recording switch never captures anything. Otherwise the header is
+		// always captured after the level builds, so enabling later in the same level can start.
+		if (!RecordingPolicyHot.ShouldCaptureHeader(Plugin.SessionRecordingOff))
 		{
 			return;
 		}
@@ -143,6 +164,7 @@ internal static class Session
 			{
 				throw new InvalidOperationException("The game cannot say which level was built.");
 			}
+			_levelId = id;
 			_header = HeaderSteps(id, seeds).GetEnumerator();
 		}
 		catch (Exception ex)
@@ -153,21 +175,39 @@ internal static class Session
 
 	internal static void HeaderTick()
 	{
-		if (_header == null)
+		if (Plugin.SessionRecordingOff) return;
+		if (_header != null)
 		{
-			return;
-		}
-		try
-		{
-			if (!_header.MoveNext())
+			try
+			{
+				if (_header.MoveNext()) return;
+				_header = null;
+				_levelActive = true;
+			}
+			catch (Exception ex)
 			{
 				_header = null;
+				_levelActive = false;
+				Plugin.Logger.Error("Recording the level header failed: " + ex);
+				return;
 			}
+		}
+		string folder = Plugin.RefreshReplayFolder();
+		if (!_levelActive || _cachedHeader == null || (_settled && _stream == null)) return;
+		bool allowed = RecordingPolicyHot.ShouldStartRecording(Plugin.RecordingAllowed, _levelActive, true, false, Replayer.Pending != null || Replayer.Active, Plugin.SessionRecordingOff);
+		if (!allowed) _failedFolder = null;
+		var action = RecordingPolicyHot.Decide(_stream != null, allowed, _activeFolder, _settled ? _activeFolder : folder);
+		if (action is RecordingAction.Stop or RecordingAction.Restart) Close();
+		if (action is not (RecordingAction.Start or RecordingAction.Restart) || _failedFolder == folder) return;
+		try
+		{
+			Open(_levelId, _cachedHeader, folder);
+			_failedFolder = null;
 		}
 		catch (Exception ex)
 		{
-			_header = null;
-			Plugin.Logger.Error("Recording the level header failed: " + ex);
+			_failedFolder = folder; // retry on a different path or the next off/on transition
+			Plugin.Logger.Error("Opening the recording failed: " + ex);
 		}
 	}
 
@@ -219,8 +259,8 @@ internal static class Session
 				}
 			}
 		}
+		_cachedHeader = header;
 		yield return "header";
-		Open(level, header);
 	}
 
 	internal static string Loadout(SNet_Player player)
@@ -316,19 +356,17 @@ internal static class Session
 		return gearIDRange;
 	}
 
-	private static void Open(LevelId level, ReplayHeader header)
+	private static void Open(LevelId level, ReplayHeader header, string folder)
 	{
-		Close();
-		if (!Plugin.RecordingAllowed || Replayer.Pending != null)
-		{
-			return;
-		}
-		Directory.CreateDirectory(Plugin.ReplayFolder);
+		Directory.CreateDirectory(folder);
 		Outcome = Outcome.Left;
-		string text = Path.Combine(Plugin.ReplayFolder, DateTime.Now.ToString("yyyyMMdd-HHmmss") + "_" + level.Coordinate + ".frpl");
+		string stem = DateTime.Now.ToString("yyyyMMdd-HHmmss") + "_" + level.Coordinate;
+		string candidate = Path.Combine(folder, stem + ".frpl");
+		string text = RecordingPolicyHot.ResolveSegmentFile(stem, folder, candidate, File.Exists(candidate));
 		_stream = new FileStream(text, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
 		FilePath = text;
 		Header = header;
+		_activeFolder = folder;
 		try
 		{
 			ChunkWriter chunkWriter = ChunkLog.Create(_stream, 13u);
@@ -347,9 +385,11 @@ internal static class Session
 		switch (to)
 		{
 		case eGameStateName.ExpeditionSuccess:
+			_settled = true;
 			Outcome = Outcome.Success;
 			break;
 		case eGameStateName.ExpeditionFail:
+			_settled = true;
 			Outcome = Outcome.Failed;
 			break;
 		}
@@ -412,6 +452,9 @@ internal static class Session
 	internal static void LevelCleanup()
 	{
 		_header = null;
+		_levelActive = false;
+		_cachedHeader = null;
+		_failedFolder = null;
 		Close();
 	}
 
@@ -444,12 +487,13 @@ internal static class Session
 			_stream = null;
 			FilePath = null;
 			Header = null;
+			_activeFolder = "";
 		}
 		if (!complete)
 		{
 			return;
 		}
-		string folder = Plugin.ReplayFolder;
+		string folder = Path.GetDirectoryName(path) ?? Plugin.ReplayFolder;
 		long limit = (long)Math.Max(0, Plugin.DiskLimitMb.Value) * 1048576L;
 		Task.Run(delegate
 		{

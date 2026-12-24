@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using BepInEx.Configuration;
 using ForgeCore;
 using UnityEngine;
@@ -62,7 +63,7 @@ internal static class KeyBinds
 		Book.DefaultHold = LongPress;
 		_doublePress = Settings.Bind("HawChow.NativeSpectator.Core", "Keys", "DoublePressSeconds", 0.3f, "How far apart the two presses of a double press (Double) may be, in seconds, 0.1 to 0.6, for every action without its own time in the key settings.");
 		Book.DefaultWindow = DoublePress;
-		_path = Path.Combine(configFolder, "HawChow.NativeSpectator.Core.keys.cfg");
+		_path = ResolveKeysPath(configFolder);
 		if (!File.Exists(_path))
 		{
 			return;
@@ -82,6 +83,55 @@ internal static class KeyBinds
 		}
 	}
 
+
+	private static string ResolveKeysPath(string configFolder)
+	{
+		string legacyPath = Path.Combine(configFolder, "HawChow.NativeSpectator.Core.keys.cfg");
+		string path = ForgeReplay.HawKeyPolicy.ChooseKeysPath(HawKeysRoot(), legacyPath);
+		try
+		{
+			if (ForgeReplay.HawKeyPolicy.ShouldMigrate(path, legacyPath))
+			{
+				string? directory = Path.GetDirectoryName(path);
+				if (!string.IsNullOrEmpty(directory))
+				{
+					Directory.CreateDirectory(directory);
+				}
+				File.Copy(legacyPath, path);
+			}
+		}
+		catch (Exception ex)
+		{
+			Plugin.Error("ui-key-bindings-file", "Key bindings file " + legacyPath + " could not be migrated to " + path + "; the old file is kept: " + ex);
+			return legacyPath;
+		}
+		return path;
+	}
+
+	// HawCore exposes the shared per-user root; without HawCore the old profile file is used.
+	private static string? HawKeysRoot()
+	{
+		Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+		for (int i = 0; i < assemblies.Length; i++)
+		{
+			try
+			{
+				Type? settings = assemblies[i].GetType("HawCore.HawSettings", throwOnError: false);
+				if (settings != null && settings.IsClass && settings.IsAbstract && settings.IsSealed)
+				{
+					string? root = settings.GetProperty("Root", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) as string;
+					if (!string.IsNullOrEmpty(root))
+					{
+						return root;
+					}
+				}
+			}
+			catch
+			{
+			}
+		}
+		return null;
+	}
 	private static void Save()
 	{
 		if (_path == null)
@@ -91,6 +141,7 @@ internal static class KeyBinds
 		try
 		{
 			Store.WriteText(_path, Book.Save());
+			ForgeReplay.KeyBindMirrorHost.NotifySaved();
 		}
 		catch (Exception ex)
 		{
@@ -110,6 +161,10 @@ internal static class KeyBinds
 		}
 		KeyAction keyAction = new KeyAction(mod, num);
 		Actions.Add(keyAction);
+		if (mod.Id == "HawChow.NativeSpectator.Core")
+		{
+			ForgeReplay.KeyBindMirrorHost.Attach(keyAction, mod.Id, nameKey, name);
+		}
 		return keyAction;
 	}
 

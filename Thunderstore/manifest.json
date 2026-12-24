@@ -1,8 +1,8 @@
 {
   "name": "NativeSpectator",
-  "version_number": "1.1.1",
+  "version_number": "1.1.3",
   "website_url": "https://github.com/hawchou1995/NativeSpectator",
-  "description": "GTFO 观战与回放（NativeSpectator 0.4.2 / ForgeReplay 1.1.1）。使用 HawCore 1.0.0 作为必需前置；已安装 ForgeCore 时仍可共存。",
+  "description": "GTFO 观战与回放（NativeSpectator 0.4.2 / ForgeReplay 1.1.3）。使用 HawCore 1.0.0 作为必需前置；已安装 ForgeCore 时仍可共存。",
   "dependencies": [
     "BepInEx-BepInExPack_GTFO-3.2.4",
     "GTFOModding-GTFO_API-0.6.1",

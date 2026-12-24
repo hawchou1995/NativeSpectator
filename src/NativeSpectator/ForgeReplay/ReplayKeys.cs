@@ -134,7 +134,10 @@ internal static class ReplayKeys
 		ui2.TakeGameInput("replay");
 		KeyAction? Add(string name, string key, KeyMode mode = KeyMode.Press)
 		{
-			return ui2.AddKeyAction(name, "keys." + name.ToLowerInvariant(), "keys.group", key, mode, "replay");
+			string nameKey = "keys." + name.ToLowerInvariant();
+			KeyAction? action = ui2.AddKeyAction(name, nameKey, "keys.group", key, mode, "replay");
+			KeyBindMirrorHost.Attach(action, ui2.Id, nameKey, name);
+			return action;
 		}
 	}
 

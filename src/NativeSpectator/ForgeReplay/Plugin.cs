@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Security;
+using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -12,18 +13,28 @@ using GTFO.API;
 
 namespace ForgeReplay;
 
-[BepInPlugin("NAinfini.ForgeReplay", "NativeSpectator 0.4.2 (Forge Replay)", "1.1.1")]
-[BepInDependency("dev.gtfomodding.gtfo-api", ">=0.6.1")]
+#if FORGECORE_EXTERNAL
+[BepInPlugin("NAinfini.ForgeReplay", "NativeSpectator 0.4.2 (Forge Replay, external ForgeCore 1.2.1)", "1.1.3")]
+[BepInDependency("NAinfini.ForgeCore", ">=1.2.1")]
+[BepInDependency(ForgeCoreCompatBridge.HawCoreGuid, BepInDependency.DependencyFlags.SoftDependency)]
+#else
+[BepInPlugin("NAinfini.ForgeReplay", "NativeSpectator 0.4.2 (Forge Replay)", "1.1.3")]
 [BepInDependency(ForgeCoreCompatBridge.HawCoreGuid)]
+#endif
+[BepInDependency("dev.gtfomodding.gtfo-api", ">=0.6.1")]
 internal sealed class Plugin : BasePlugin
 {
 	internal const string Id = "NAinfini.ForgeReplay";
 
-	internal const string Version = "1.1.1";
+	internal const string Version = "1.1.3";
 
 	internal static ConfigEntry<bool> RecordingEnabled = null;
 
 	private static bool _sessionRecordingOff;
+
+	private static ConfigEntry<string> _folder = null!;
+	private static string _lastFolder = "";
+	private static string _standardFolder = "";
 
 	internal static ConfigEntry<int> DiskLimitMb = null;
 
@@ -39,16 +50,22 @@ internal sealed class Plugin : BasePlugin
 	{
 	};
 
-	internal static bool RecordingAllowed
+	// Per-process --forge-replay-no-recording switch. It always wins over both configs and the master switch.
+	internal static bool SessionRecordingOff => _sessionRecordingOff;
+
+	internal static bool RecordingAllowed => RecordingPolicy.AllowsRecording(RecordingEnabled != null && RecordingEnabled.Value, _sessionRecordingOff)
+		&& HawGlobalSettings.IsModuleGateOpen();
+
+	// Called on the main thread. Only a changed path warrants directory I/O.
+	internal static string RefreshReplayFolder()
 	{
-		get
-		{
-			if (!_sessionRecordingOff)
-			{
-				return RecordingEnabled.Value;
-			}
-			return false;
-		}
+		string chosen = _folder.Value ?? "";
+		if (_sessionRecordingOff || chosen == _lastFolder) return ReplayFolder;
+		_lastFolder = chosen;
+		UnusableFolder = null;
+		string resolved = ChooseFolder(chosen, _standardFolder, true);
+		if (UnusableFolder == null) ReplayFolder = resolved;
+		return ReplayFolder;
 	}
 
 	public override void Load()
@@ -64,20 +81,38 @@ internal sealed class Plugin : BasePlugin
 			}
 		};
 		ReplayLibrary.ConversionFailed = Logger.ErrorOnce;
-		string value = base.Config.Bind("Recording", "Folder", "", "Where recordings are kept, as a full path. Empty: the replay folder beside the game, which every mod manager profile shares. A folder that does not exist is created; one that cannot be created or written is not used, the replay folder beside the game is, and the replays list says so. Changing it does not move the recordings already in the old place: move them yourself. Takes effect when the game starts.").Value;
-		_sessionRecordingOff = Array.IndexOf(Environment.GetCommandLineArgs(), "--forge-replay-no-recording") >= 0;
-		ReplayFolder = ChooseFolder(value, Path.Combine(Paths.GameRootPath, "replay"), !_sessionRecordingOff);
-		RecordingEnabled = base.Config.Bind("Recording", "Enabled", defaultValue: true, "Record every level into the replay folder (Recording.Folder).");
+		_sessionRecordingOff = RecordingPolicy.HasNoRecordingSwitch(Environment.GetCommandLineArgs());
+		ConfigEntry<bool> originalEnabled = base.Config.Bind("Recording", "Enabled", defaultValue: true, "Record every level into the replay folder (Recording.Folder).");
+		ConfigEntry<string> originalFolder = base.Config.Bind("Recording", "Folder", "", "Where recordings are kept, as a full path. Empty: the replay folder beside the game, which every mod manager profile shares. A folder that does not exist is created; one that cannot be created or written is not used, the replay folder beside the game is, and the replays list says so. Changing it does not move the recordings already in the old place: move them yourself. A live folder change starts a new recording segment.");
+		ConfigEntry<int> originalLimit = base.Config.Bind("Recording", "DiskLimitMB", 200, "The most the replay folder may take, in MB (0: no limit). Past it the oldest recordings that are not starred are deleted, as are those beyond the newest 20; starred ones are never deleted.");
+		RecordingEnabled = originalEnabled;
+		DiskLimitMb = originalLimit;
+		_folder = originalFolder;
+		_standardFolder = Path.Combine(Paths.GameRootPath, "replay");
+		GlobalSettings? global = null;
+		RecordingValues legacy = new RecordingValues(originalEnabled.Value, originalFolder.Value, originalLimit.Value);
+		RecordingValues chosen = RecordingPolicy.Startup(_sessionRecordingOff, legacy, delegate
+		{
+			global = TryBindGlobalSettings(originalEnabled, originalFolder, originalLimit, base.Log);
+			return global == null ? (RecordingValues?)null : new RecordingValues(global.Enabled.Value, global.Folder.Value, global.Limit.Value);
+		});
+		_lastFolder = chosen.Folder ?? "";
+		if (global != null)
+		{
+			RecordingEnabled = global.Enabled;
+			_folder = global.Folder;
+			DiskLimitMb = global.Limit;
+		}
+		ReplayFolder = ChooseFolder(chosen.Folder, _standardFolder, !_sessionRecordingOff);
 		if (_sessionRecordingOff)
 		{
-			base.Log.LogWarning("ForgeReplay recording suppressed for this process (pid " + Environment.ProcessId + ") by --forge-replay-no-recording");
+			base.Log.LogWarning("ForgeReplay recording suppressed for this process (pid " + Environment.ProcessId + ") by " + RecordingPolicy.NoRecordingSwitch);
 		}
-		if (RecordingAllowed)
+		if (!_sessionRecordingOff)
 		{
 			Session.PrepareContent();
 			IL2CPPChainloader.Instance.Finished += Session.PreparePlugins;
 		}
-		DiskLimitMb = base.Config.Bind("Recording", "DiskLimitMB", 200, "The most the replay folder may take, in MB (0: no limit). Past it the oldest recordings that are not starred are deleted, as are those beyond the newest 20; starred ones are never deleted.");
 		LevelAPI.OnBuildDone += Session.BuildDone;
 		LevelAPI.OnLevelCleanup += Session.LevelCleanup;
 		Frame.OnQuit("NAinfini.ForgeReplay", Session.LevelCleanup);
@@ -113,6 +148,48 @@ internal sealed class Plugin : BasePlugin
 		Frame.OnUpdate("NAinfini.ForgeReplay", Replayer.Tick);
 		Frame.OnUpdate("NAinfini.ForgeReplay", ReplayList.Tick);
 		Frame.OnUpdate("NAinfini.ForgeReplay", ReplayScreen.Tick);
+		Frame.OnUpdate("NAinfini.ForgeReplay", KeyBindMirrorHost.Tick);
+	}
+
+	private sealed class GlobalSettings
+	{
+		internal readonly ConfigEntry<bool> Enabled;
+
+		internal readonly ConfigEntry<string> Folder;
+
+		internal readonly ConfigEntry<int> Limit;
+
+		internal GlobalSettings(ConfigEntry<bool> enabled, ConfigEntry<string> folder, ConfigEntry<int> limit)
+		{
+			Enabled = enabled;
+			Folder = folder;
+			Limit = limit;
+		}
+	}
+
+	private static GlobalSettings? TryBindGlobalSettings(ConfigEntry<bool> originalEnabled, ConfigEntry<string> originalFolder, ConfigEntry<int> originalLimit, ManualLogSource log)
+	{
+		try
+		{
+			ConfigFile? config = HawGlobalSettings.Open();
+			if (config == null)
+			{
+				return null;
+			}
+			ConfigEntry<bool>? enabled = HawGlobalSettings.BindGlobal(config, RecordingPolicy.Section, RecordingPolicy.EnabledKey, originalEnabled.Value, "在关卡内打开会开始录制，关闭会保存当前片段。关闭模组总开关也会停止录像。" + RecordingPolicy.NoRecordingSwitch + " 只在本次进程禁用录像，不会写回此项。");
+			ConfigEntry<string>? folder = HawGlobalSettings.BindGlobal(config, RecordingPolicy.Section, RecordingPolicy.FolderKey, originalFolder.Value, "填写完整路径，留空使用游戏旁的 replay 文件夹。更换目录会保存当前片段，再从新目录开始录制。新目录不可写时继续使用当前目录。");
+			ConfigEntry<int>? limit = HawGlobalSettings.BindGlobal(config, RecordingPolicy.Section, RecordingPolicy.LimitKey, originalLimit.Value, "录像文件夹最多可占用的 MB 数（0 表示不限）。超出时删除最旧且未加星标的录像；已加星标的永不删除。");
+			if (enabled == null || folder == null || limit == null)
+			{
+				return null;
+			}
+			return new GlobalSettings(enabled, folder, limit);
+		}
+		catch (Exception ex)
+		{
+			log.LogWarning("HawCore global recording settings unavailable, falling back to NAinfini.ForgeReplay.cfg: " + ex.GetType().Name + ": " + ex.Message);
+			return null;
+		}
 	}
 
 	private static string ChooseFolder(string chosen, string standard, bool probe)
@@ -124,7 +201,7 @@ internal sealed class Plugin : BasePlugin
 		try
 		{
 			string text = chosen.Trim();
-			if (!Path.IsPathRooted(text))
+			if (!Path.IsPathFullyQualified(text))
 			{
 				throw new ArgumentException("not a full path");
 			}
@@ -133,15 +210,14 @@ internal sealed class Plugin : BasePlugin
 				return text;
 			}
 			Directory.CreateDirectory(text);
-			string path = Path.Combine(text, ".forge-replay-write-test");
-			File.WriteAllBytes(path, Array.Empty<byte>());
-			File.Delete(path);
+			string path = Path.Combine(text, ".forge-replay-" + Guid.NewGuid().ToString("N"));
+			using (new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose)) { }
 			return Path.GetFullPath(text);
 		}
 		catch (Exception ex) when (((ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException || ex is SecurityException) ? 1 : 0) != 0)
 		{
 			UnusableFolder = chosen;
-			Logger.Error("Recording.Folder " + chosen + " cannot be used, recordings stay in " + standard + ": " + ex.Message);
+			Logger.Error("Recording.Folder " + chosen + " cannot be used: " + ex.Message);
 			return standard;
 		}
 	}
