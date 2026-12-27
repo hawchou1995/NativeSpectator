@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using ForgeCore;
+using HawReplayFoundation;
 using ForgeReplay;
 
 int count = 0;
@@ -361,7 +361,11 @@ Check(RecordingPolicyHot.Decide(recording: false, allowed: false, "C:/old", "C:/
 Check(RecordingPolicyHot.Decide(recording: true, allowed: false, "C:/old", "C:/old") == RecordingAction.Stop, "hot: disabling recording stops and seals the active file");
 Check(RecordingPolicyHot.Decide(recording: true, allowed: true, "C:/old", "C:/old") == RecordingAction.Keep, "hot: unchanged settings keep recording");
 Check(RecordingPolicyHot.Decide(recording: true, allowed: true, "C:/old", "C:/new") == RecordingAction.Restart, "hot: folder change seals the old segment and starts a new one");
-Check(RecordingPolicyHot.Decide(recording: true, allowed: true, "C:/old/", "C:\\old") == RecordingAction.Keep, "hot: equivalent folder spelling does not restart");
+string hotEquivRoot = Path.Combine(Path.GetTempPath(), "ns-hot-equiv");
+Check(RecordingPolicyHot.Decide(recording: true, allowed: true, hotEquivRoot + Path.DirectorySeparatorChar, hotEquivRoot) == RecordingAction.Keep, "hot: equivalent folder spelling (platform trailing separator) does not restart");
+Check(RecordingPolicyHot.Decide(recording: true, allowed: true, Path.Combine(hotEquivRoot, "..", "ns-hot-equiv"), hotEquivRoot) == RecordingAction.Keep, "hot: equivalent folder spelling (dot-dot segment) does not restart");
+if (OperatingSystem.IsWindows())
+    Check(RecordingPolicyHot.Decide(recording: true, allowed: true, "C:/old/", "C:\\old") == RecordingAction.Keep, "hot: equivalent Windows folder spelling does not restart");
 Check(RecordingPolicyHot.Decide(recording: true, allowed: false, "C:/old", "C:/new") == RecordingAction.Stop, "hot: disabling wins over folder change");
 Check(!RecordingPolicyHot.ShouldStartRecording(allowed: false, levelActive: true, headerReady: true, headerPending: false, replayPending: false, sessionDisabled: false), "hot: disabled cannot start in level");
 Check(RecordingPolicyHot.ShouldStartRecording(allowed: true, levelActive: true, headerReady: true, headerPending: false, replayPending: false, sessionDisabled: false), "hot: enabling mid-level starts a recording after the level header is ready");
@@ -390,6 +394,37 @@ try
     Check(RecordingPolicyHot.ResolveSegmentFile("same", tempSegments, firstPath, true) == Path.Combine(tempSegments, "same-3.frpl") && File.ReadAllText(firstPath) == "first" && File.ReadAllText(secondPath) == "second", "hot: third segment preserves both previous files");
 }
 finally { Directory.Delete(tempSegments, true); }
+
+// Self-contained integrated release regressions: HawCore is the only functional mod dependency,
+// external ForgeCore is never declared/pulled/borrowed, and private core identity is preserved.
+string repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../"));
+var coreFailures = new System.Collections.Generic.List<string>();
+void CheckCore(bool ok, string name) { if (!ok) coreFailures.Add(name); else count++; }
+var privateCoreLogs = new System.Collections.Generic.List<string>();
+ForgeCoreCompatBridge.Attach(() => new object(), true, privateCoreLogs.Add);
+CheckCore(privateCoreLogs.Count == 1 && privateCoreLogs[0].Contains("HawCore replay support", StringComparison.OrdinalIgnoreCase), "compat log identifies HawCore replay support: " + string.Join(" | ", privateCoreLogs));
+CheckCore(privateCoreLogs.Count == 1 && !privateCoreLogs[0].Contains("single core runtime", StringComparison.OrdinalIgnoreCase), "compat log never claims external ForgeCore is the single core runtime");
+string tsManifestText = File.ReadAllText(Path.Combine(repoRoot, "Thunderstore/manifest.json"));
+using (var tsManifest = System.Text.Json.JsonDocument.Parse(tsManifestText))
+{
+	string manifestVersion = tsManifest.RootElement.GetProperty("version_number").GetString() ?? "";
+	var deps = tsManifest.RootElement.GetProperty("dependencies").EnumerateArray().Select(e => e.GetString() ?? "").ToArray();
+	CheckCore(!deps.Any(d => d.Contains("ForgeCore", StringComparison.OrdinalIgnoreCase)), "Thunderstore manifest declares NO ForgeCore dependency (no auto-pull, no hard/soft dependency)");
+	CheckCore(deps.Any(d => d.StartsWith("HawChow-HawCore-", StringComparison.Ordinal)), "Thunderstore manifest keeps HawCore dependency");
+	string desc = tsManifest.RootElement.GetProperty("description").GetString() ?? "";
+	CheckCore(desc.Contains("HawCore", StringComparison.Ordinal) && !desc.Contains("NAinfini-ForgeCore", StringComparison.Ordinal), "Thunderstore manifest description states HawCore front door without ForgeCore requirement");
+	string replayPluginSource0 = File.ReadAllText(Path.Combine(repoRoot, "src/NativeSpectator/ForgeReplay/Plugin.cs"));
+	var vm = System.Text.RegularExpressions.Regex.Match(replayPluginSource0, "const string Version = \"([^\"]+)\"");
+	CheckCore(vm.Success && vm.Groups[1].Value == manifestVersion, $"Plugin.Version ({(vm.Success ? vm.Groups[1].Value : "?")}) matches manifest version_number ({manifestVersion})");
+}
+string tsReadme = File.ReadAllText(Path.Combine(repoRoot, "Thunderstore/README.md"));
+CheckCore(tsReadme.Contains("不内置核心") && tsReadme.Contains("HawCore") && !tsReadme.Contains("由外部 ForgeCore 提供"), "Thunderstore README documents no embedded core and HawCore dependency");
+string replayPluginSource = File.ReadAllText(Path.Combine(repoRoot, "src/NativeSpectator/ForgeReplay/Plugin.cs"));
+CheckCore(!replayPluginSource.Contains("NAinfini.ForgeCore") && !replayPluginSource.Contains("SoftDependency") && !replayPluginSource.Contains("FORGECORE_EXTERNAL"), "Plugin.cs has no external ForgeCore dependency and no external-only build branch");
+CheckCore(replayPluginSource.Contains("ForgeCoreCompatBridge.HawCoreGuid, \">=1.2.3\"") && !replayPluginSource.Contains("[BepInDependency(\"HawChow.NativeSpectator.Core\")"), "Plugin.cs hard-depends on HawCore 1.2.3 and has no private core dependency");
+string netNodeSource = File.ReadAllText(Path.Combine(repoRoot, "../HawCore/Modules/ReplayFoundation/ForgeCore/NetNode.cs"));
+CheckCore(netNodeSource.Contains("\"NativeSpectator/hello\"") && netNodeSource.Contains("\"NativeSpectator/world\"") && netNodeSource.Contains("\"NativeSpectator/formats\""), "embedded NetNode uses private NativeSpectator/* GTFO-API event names instead of shared Forge/*");
+if (coreFailures.Count > 0) throw new InvalidOperationException("Integrated release regressions failed (" + coreFailures.Count + "):\n - " + string.Join("\n - ", coreFailures));
 Console.WriteLine($"PASS: {count} offline checks");
 
 sealed class CountingStream : Stream

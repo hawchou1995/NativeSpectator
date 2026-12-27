@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using ForgeCore;
+using HawReplayFoundation;
 using GameData;
 using Gear;
 
@@ -33,7 +33,7 @@ internal static class AmmoCaps
 			{
 				return 0u;
 			}
-			float num = GameDataBlockBase<ArchetypeDataBlock>.GetBlock(ForgeCore.Gear.ArchetypeId(gear))?.CostOfBullet ?? 0f;
+			float num = GameDataBlockBase<ArchetypeDataBlock>.GetBlock(HawReplayFoundation.Gear.ArchetypeId(gear))?.CostOfBullet ?? 0f;
 			if (num <= 0f)
 			{
 				return 0u;

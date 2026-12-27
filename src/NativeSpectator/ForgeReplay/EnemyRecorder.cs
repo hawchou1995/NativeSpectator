@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Agents;
 using Enemies;
-using ForgeCore;
+using HawReplayFoundation;
 using Il2CppInterop.Runtime.InteropTypes;
 using Player;
 using UnityEngine;
@@ -394,19 +394,19 @@ internal static class EnemyRecorder
 
 	private static void Track(BlockPipeline? pipeline, uint now)
 	{
-		if (pipeline == null || ForgeCore.Enemies.Version == _trackedVersion)
+		if (pipeline == null || HawReplayFoundation.Enemies.Version == _trackedVersion)
 		{
 			return;
 		}
-		_trackedVersion = ForgeCore.Enemies.Version;
-		ReadOnlySpan<EnemyAgent> live = ForgeCore.Enemies.Live;
+		_trackedVersion = HawReplayFoundation.Enemies.Version;
+		ReadOnlySpan<EnemyAgent> live = HawReplayFoundation.Enemies.Live;
 		int num = Math.Min(live.Length, 1024);
 		int num2 = Math.Max(num, _high);
 		for (int i = 0; i < num2; i++)
 		{
 			EnemyAgent enemyAgent = ((i < num) ? live[i] : null);
 			EnemyAgent enemyAgent2 = Agents[i];
-			if (enemyAgent2 != null && (NativeObjects.Gone(enemyAgent) || ForgeCore.Enemies.Generation(i) != Generations[i] || !Alive(enemyAgent2)))
+			if (enemyAgent2 != null && (NativeObjects.Gone(enemyAgent) || HawReplayFoundation.Enemies.Generation(i) != Generations[i] || !Alive(enemyAgent2)))
 			{
 				End(pipeline, i, enemyAgent2);
 			}
@@ -425,7 +425,7 @@ internal static class EnemyRecorder
 			Transforms[i] = enemyAgent.transform;
 			Damages[i] = enemyAgent.Damage;
 			Locomotions[i] = enemyAgent.Locomotion;
-			Generations[i] = ForgeCore.Enemies.Generation(i);
+			Generations[i] = HawReplayFoundation.Enemies.Generation(i);
 			LocomotionStates[i] = -1;
 			Minds[i] = enemyAgent.AI;
 			TransformAt[i] = PointerOf(Transforms[i]);
@@ -535,7 +535,7 @@ internal static class EnemyRecorder
 		float num = MaxHealth[slot];
 		int num2 = ((!(intPtr == IntPtr.Zero) && !(num <= 0f)) ? Math.Clamp((int)MathF.Round(31f * ReadFloat(intPtr, Fields.Health) / num), 0, 31) : 0);
 		int num3 = LocomotionState(slot);
-		EnemyAlert enemyAlert = (((object)MindOf(slot, agent) != null) ? ForgeCore.Enemies.Alert(ModeAt(MindAt[slot]), num3) : EnemyAlert.Off);
+		EnemyAlert enemyAlert = (((object)MindOf(slot, agent) != null) ? HawReplayFoundation.Enemies.Alert(ModeAt(MindAt[slot]), num3) : EnemyAlert.Off);
 		NextMs[slot] = now + IntervalOf(enemyAlert, slot, now);
 		pipeline.Sample(now, 4 + slot, x, y, z, quaternion.x, quaternion.y, quaternion.z, quaternion.w, (byte)((uint)enemyAlert | (uint)(num2 << 2)));
 		if (num3 != LocomotionStates[slot])

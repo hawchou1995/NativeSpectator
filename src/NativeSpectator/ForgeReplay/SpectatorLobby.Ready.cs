@@ -1,12 +1,6 @@
 using System;
 using System.IO;
-using ForgeCore;
-#if FORGECORE_EXTERNAL
-using ChunkInfo = ForgeReplay.CompatChunks.ChunkInfo;
-using ChunkLog = ForgeReplay.CompatChunks.ChunkLog;
-using ChunkLogFormatException = ForgeReplay.CompatChunks.ChunkLogFormatException;
-#endif
-
+using HawReplayFoundation;
 namespace ForgeReplay;
 
 // Kept apart from Steam initialization so a live file can be tested offline.

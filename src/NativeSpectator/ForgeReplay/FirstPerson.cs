@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using ForgeCore;
+using HawReplayFoundation;
 using Gear;
 using Player;
 using UnityEngine;
@@ -147,7 +147,7 @@ internal static class FirstPerson
 		{
 			if (Active)
 			{
-				return ForgeCore.Frame.UnscaledTime < _settleUntil;
+				return HawReplayFoundation.Frame.UnscaledTime < _settleUntil;
 			}
 			return false;
 		}
@@ -195,7 +195,7 @@ internal static class FirstPerson
 
 	private static void Settle()
 	{
-		_settleUntil = ForgeCore.Frame.UnscaledTime + 0.8f;
+		_settleUntil = HawReplayFoundation.Frame.UnscaledTime + 0.8f;
 	}
 
 	internal static void Install()
@@ -396,9 +396,9 @@ internal static class FirstPerson
 		_wanted = num;
 		PlayerInventoryBase inventory = local.Inventory;
 		Items(local, inventory, state.PlayerKits[follow & 3], num);
-		if (num > 0 && (int)inventory.WieldedSlot != num && (Recorded.LineIndex(num) >= 0 || ItemIn(num)) && ForgeCore.Frame.UnscaledTime >= _nextWield)
+		if (num > 0 && (int)inventory.WieldedSlot != num && (Recorded.LineIndex(num) >= 0 || ItemIn(num)) && HawReplayFoundation.Frame.UnscaledTime >= _nextWield)
 		{
-			_nextWield = ForgeCore.Frame.UnscaledTime + 0.1f;
+			_nextWield = HawReplayFoundation.Frame.UnscaledTime + 0.1f;
 			_lastWield = -1;
 		}
 		if (num >= 0 && num != _lastWield && !ItemMissing(num))
@@ -532,7 +532,7 @@ internal static class FirstPerson
 		{
 			return;
 		}
-		float unscaledTime = ForgeCore.Frame.UnscaledTime;
+		float unscaledTime = HawReplayFoundation.Frame.UnscaledTime;
 		for (int i = 0; i < ItemSlots.Length; i++)
 		{
 			InventorySlot inventorySlot = ItemSlots[i];
@@ -690,7 +690,7 @@ internal static class FirstPerson
 				}
 			}
 		}
-		float unscaledTime = ForgeCore.Frame.UnscaledTime;
+		float unscaledTime = HawReplayFoundation.Frame.UnscaledTime;
 		for (int j = 0; j < 4; j++)
 		{
 			if (_on[j])
@@ -735,7 +735,7 @@ internal static class FirstPerson
 			_nextEquip = unscaledTime + 0.1f;
 			try
 			{
-				GearAssetReading gearAssetReading = ForgeCore.Gear.EquipLocal(new GearIDRange(_loadout[num2]));
+				GearAssetReading gearAssetReading = HawReplayFoundation.Gear.EquipLocal(new GearIDRange(_loadout[num2]));
 				if (gearAssetReading.Status == GearAssetStatus.Ready)
 				{
 					_asked[num2] = unscaledTime;

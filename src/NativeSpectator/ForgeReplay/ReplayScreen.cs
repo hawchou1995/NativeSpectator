@@ -7,8 +7,8 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
-using ForgeCore;
-using ForgeUI;
+using HawReplayFoundation;
+using HawReplayUI;
 using GameData;
 using LevelGeneration;
 using Localization;
@@ -629,12 +629,8 @@ internal static class ReplayScreen
 		_bar = ui.AddTimeline("Timeline");
 		if (_bar != null)
 		{
-#if FORGECORE_EXTERNAL
-			_bar.Seek = ExternalTimeline.SeekOnlyOnRelease(_bar, Replayer.QueueTimelineJump);
-#else
 			_bar.SeekOnReleaseOnly = true;
 			_bar.Seek = Replayer.QueueTimelineJump;
-#endif
 			_bar.SeekMark = JumpToEvent;
 			_bar.PlayPause = delegate
 			{
@@ -777,11 +773,7 @@ internal static class ReplayScreen
 		if (flag)
 		{
 			PointerOnHud = false;
-#if FORGECORE_EXTERNAL
-			ExternalTimeline.CancelDrag(_bar);
-#else
 			_bar?.CancelDrag();
-#endif
 		}
 		int num;
 		if (!ReplayKeys.Held(ReplayKeys.HideUi))
@@ -876,11 +868,7 @@ internal static class ReplayScreen
 		_showLower = !_showLower;
 		if (!_showLower)
 		{
-#if FORGECORE_EXTERNAL
-			ExternalTimeline.CancelDrag(_bar);
-#else
 			_bar?.CancelDrag();
-#endif
 			_showLog = (_showEvents = (_showStats = (_showHighlights = false)));
 		}
 	}
@@ -890,11 +878,7 @@ internal static class ReplayScreen
 		_hidden = !_hidden;
 		if (_hidden)
 		{
-#if FORGECORE_EXTERNAL
-			ExternalTimeline.CancelDrag(_bar);
-#else
 			_bar?.CancelDrag();
-#endif
 		}
 	}
 

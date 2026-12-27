@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Agents;
 using ChainedPuzzles;
 using Enemies;
-using ForgeCore;
+using HawReplayFoundation;
 using Player;
 using SNetwork;
 
@@ -106,7 +106,7 @@ internal static class Observer
 		}
 		Puppets.Clear();
 		Puppeteer.CollectEnemies(Puppets);
-		ReadOnlySpan<EnemyAgent> live = ForgeCore.Enemies.Live;
+		ReadOnlySpan<EnemyAgent> live = HawReplayFoundation.Enemies.Live;
 		for (int i = 0; i < live.Length; i++)
 		{
 			EnemyAgent enemyAgent = live[i];

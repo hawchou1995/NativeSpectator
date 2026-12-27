@@ -1,3 +1,7 @@
+# 1.2.0 runtime ownership
+
+NativeSpectator registers only `NAinfini.ForgeReplay`. Shared foundation, audio, UI, visual, Steamworks and embedded assets are owned by HawCore 1.2.0; HawCore starts the foundation lazily on Replay request. External ForgeCore remains independently loadable. Historic protocol, Harmony and configuration IDs are retained to avoid breaking saved settings and network compatibility. The following 0.4.2 notes describe the historical recovery baseline, not the current file layout.
+
 # NativeSpectator 0.4.2 实现与排障
 
 ## 观众看见的画面从哪里来

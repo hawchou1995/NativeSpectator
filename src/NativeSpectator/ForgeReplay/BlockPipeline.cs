@@ -1,10 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using ForgeCore;
-#if FORGECORE_EXTERNAL
-using ChunkWriter = ForgeReplay.CompatChunks.ChunkWriter;
-#endif
+using HawReplayFoundation;
 
 namespace ForgeReplay;
 

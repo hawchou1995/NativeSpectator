@@ -1,5 +1,5 @@
 using System.Threading;
-using ForgeCore;
+using HawReplayFoundation;
 
 namespace ForgeReplay;
 

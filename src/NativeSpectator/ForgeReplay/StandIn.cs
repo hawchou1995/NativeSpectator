@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using AK;
-using ForgeAudio;
-using ForgeCore;
-using ForgeVisual;
+using HawReplayAudio;
+using HawReplayFoundation;
+using HawReplayVisual;
 using GameData;
 using Gear;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
@@ -790,7 +790,7 @@ internal sealed class StandIn : IDisposable
 			return;
 		}
 		GearIDRange gearIDRange = new GearIDRange(gearLine2);
-		GearAssetReading gearAssetReading = ForgeCore.Gear.Prepare(gearIDRange);
+		GearAssetReading gearAssetReading = HawReplayFoundation.Gear.Prepare(gearIDRange);
 		if (gearAssetReading.Status == GearAssetStatus.Loading)
 		{
 			return;

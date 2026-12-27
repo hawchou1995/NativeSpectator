@@ -1,4 +1,34 @@
+## 1.2.3
+
+- 同步 HawCore 1.2.3 统一设置界面依赖，回放逻辑与协议不变。
+
+## 1.2.2
+
+- 依赖隔离音频与 UI 路由后的 HawCore 1.2.2，保留 ForgeReplay 协议。
+
+## 1.2.1
+
+- 要求修复启动崩溃后的 HawCore 1.2.1；录像逻辑和原有协议保持不变。
+
+## 1.2.0
+
+- 观战与回放插件将公共设施与依赖迁至 HawCore 1.2.0，不再内置独立核心。
+- 保持旧回放协议及配置标识；隔离验证与 ForgeCore 1.2.1/1.2.2 共存。
+
 # 更新日志
+
+## 1.1.5
+
+- 撤销并纠正未发布的 1.1.4 外部核心候选，恢复整合自包含构建。内置私有核心与回放同在 NativeSpectator.dll 中，功能模组只依赖 HawCore 1.0.0，不声明也不自动拉取 ForgeCore，不捆绑外部 ForgeCore.dll。
+- 修复已装外部 ForgeCore 1.2.1/1.2.2 时内置核心抢注 `Forge/hello` 等 GTFO-API 事件导致 `NetNode` 初始化失败、随后 `HostSync.Install` 报核心网络未就绪的问题。私有核心改用 `NativeSpectator/hello`、`NativeSpectator/world`、`NativeSpectator/formats` 三个私有网络事件，与外部 `Forge/*` 网络互不占用、互不串包。
+- 私有核心的补丁守卫只作用于本程序集自己的补丁，不再拦截外部 ForgeCore 的补丁解析，也不再批量移除目标方法上已有补丁。私有核心的键位与观察者 Harmony 前缀改为 `HawChow.NativeSpectator.Core.*`，归属统计只统计本包回调。
+- 回放插件显式声明依赖内置私有核心 `HawChow.NativeSpectator.Core`，保证 BepInEx 无论外部模组怎么排、按什么顺序发现，都先加载私有核心再执行回放初始化。
+- 包内恢复整合版完整目录（字体、Core 语言 `lang/`、回放语言 `ReplayLang/`、评分表与许可文件），DLL 仍放在与 1.1.3 相同的 `BepInEx/plugins/NativeSpectator/NativeSpectator.dll` 位置。保留局内录像开关、全局录像设置、按键镜像和录像时间线增量刷新等功能，录像协议格式与 `frpl-13` 内容标识不变。
+- 新增只读残留检测：若旧版 DLL 残留在 `HawChow-NativeSpectator/NativeSpectator/` 或 `NativeSpectator.Replay/` 等额外目录，启动日志 `[UPGRADE]` 会列出路径供手动删除，不会自动删文件。
+
+## 1.1.4（未发布的外部核心候选，已撤销）
+
+- 该候选改为仅含外部核心回放构建，并声明 `NAinfini-ForgeCore` 依赖、把 HawCore 降为软依赖。方向与本模组只需 HawCore 前置的要求不符，从未正式发布，已由 1.1.5 整合自包含版本取代。
 
 ## 1.1.3
 

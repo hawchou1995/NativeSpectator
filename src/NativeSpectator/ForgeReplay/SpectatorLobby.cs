@@ -5,9 +5,9 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using BepInEx;
-using ForgeCore;
+using HawReplayFoundation;
 using SNetwork;
-using Steamworks;
+using HawReplaySteamworks;
 
 namespace ForgeReplay;
 

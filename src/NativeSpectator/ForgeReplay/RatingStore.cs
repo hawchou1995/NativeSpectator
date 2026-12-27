@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using BepInEx;
-using ForgeCore;
+using HawReplayFoundation;
 
 namespace ForgeReplay;
 

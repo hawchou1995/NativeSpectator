@@ -5,12 +5,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using ChainedPuzzles;
 using Enemies;
-using ForgeAudio;
-using ForgeCore;
-#if FORGECORE_EXTERNAL
-using ChunkLog = ForgeReplay.CompatChunks.ChunkLog;
-#endif
-using ForgeUI;
+using HawReplayAudio;
+using HawReplayFoundation;
+using HawReplayUI;
 using GameData;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppSystem.Collections.Generic;
@@ -400,7 +397,7 @@ internal static class Replayer
 			_timeline.Seek(_startMs);
 			_clock.Seek(_startMs);
 			System.Collections.Generic.List<EnemyAgent> list = new System.Collections.Generic.List<EnemyAgent>();
-			ReadOnlySpan<EnemyAgent> live = ForgeCore.Enemies.Live;
+			ReadOnlySpan<EnemyAgent> live = HawReplayFoundation.Enemies.Live;
 			for (int i = 0; i < live.Length; i++)
 			{
 				EnemyAgent enemyAgent = live[i];

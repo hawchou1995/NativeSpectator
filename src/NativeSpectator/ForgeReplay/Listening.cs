@@ -1,7 +1,7 @@
 using System;
 using AIGraph;
 using Enemies;
-using ForgeCore;
+using HawReplayFoundation;
 using HarmonyLib;
 using LevelGeneration;
 using UnityEngine;
@@ -67,11 +67,11 @@ internal static class Listening
 
 	internal static void Frame()
 	{
-		if (ForgeCore.Frame.UnscaledTime < _next)
+		if (HawReplayFoundation.Frame.UnscaledTime < _next)
 		{
 			return;
 		}
-		_next = ForgeCore.Frame.UnscaledTime + 0.25f;
+		_next = HawReplayFoundation.Frame.UnscaledTime + 0.25f;
 		if (!View(out var at) || !Level.CourseNodeAt(at, 1f, out AIG_CourseNode node, out int _))
 		{
 			return;

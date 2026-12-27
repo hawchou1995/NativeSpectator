@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using BepInEx.Configuration;
-using ForgeUI;
+using HawReplayUI;
 
 namespace ForgeReplay;
 
@@ -16,7 +16,7 @@ internal sealed class KeyBindMirrorAction : IKeyMirrorAction
 
 	private static readonly Assembly UiAssembly = ActionType.Assembly;
 
-	private static readonly Type? BindsType = UiAssembly.GetType("ForgeUI.KeyBinds", throwOnError: false);
+	private static readonly Type? BindsType = UiAssembly.GetType("HawReplayUI.KeyBinds", throwOnError: false);
 
 	private static readonly FieldInfo? BookField = BindsType?.GetField("Book", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
 
@@ -264,7 +264,7 @@ internal sealed class KeyBindMirrorAction : IKeyMirrorAction
 	{
 		try
 		{
-			FieldInfo? field = UiAssembly.GetType("ForgeUI.KeyBindBook", throwOnError: false)?.GetField(constant, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+			FieldInfo? field = UiAssembly.GetType("HawReplayUI.KeyBindBook", throwOnError: false)?.GetField(constant, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
 			object? value = field?.GetRawConstantValue();
 			return value is float number ? number : fallback;
 		}

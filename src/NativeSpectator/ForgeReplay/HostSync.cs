@@ -1,6 +1,6 @@
 using System;
 using Enemies;
-using ForgeCore;
+using HawReplayFoundation;
 
 namespace ForgeReplay;
 

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Text;
-using ForgeAudio;
-using ForgeCore;
-using ForgeVisual;
+using HawReplayAudio;
+using HawReplayFoundation;
+using HawReplayVisual;
 using LevelGeneration;
 using UnityEngine;
 
@@ -336,7 +336,7 @@ internal static class ShownPlayback
 		}
 		if (Waiting.Count > 0)
 		{
-			float unscaledTime = ForgeCore.Frame.UnscaledTime;
+			float unscaledTime = HawReplayFoundation.Frame.UnscaledTime;
 			foreach (KeyValuePair<ulong, (ShownModelRecord, WorldState, float)> item8 in Waiting)
 			{
 				item8.Deconstruct(out key3, out var value2);
@@ -646,7 +646,7 @@ internal static class ShownPlayback
 			}
 			else
 			{
-				ForgeVisual.Decals.Shared?.Place(spriteSheet, at, normal, float.IsNaN(size) ? 1f : size, colour, life, fade);
+				HawReplayVisual.Decals.Shared?.Place(spriteSheet, at, normal, float.IsNaN(size) ? 1f : size, colour, life, fade);
 			}
 		}
 	}
@@ -717,7 +717,7 @@ internal static class ShownPlayback
 		}
 		else
 		{
-			Waiting[m.Key] = (m, state, ForgeCore.Frame.UnscaledTime + 30f);
+			Waiting[m.Key] = (m, state, HawReplayFoundation.Frame.UnscaledTime + 30f);
 		}
 	}
 

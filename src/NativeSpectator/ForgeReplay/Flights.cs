@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using ForgeCore;
-using ForgeVisual;
+using HawReplayFoundation;
+using HawReplayVisual;
 using UnityEngine;
 
 namespace ForgeReplay;

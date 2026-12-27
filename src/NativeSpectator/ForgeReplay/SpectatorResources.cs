@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
-using ForgeCore;
+using HawReplayFoundation;
 using LevelGeneration;
 using UnityEngine;
 

@@ -6,27 +6,20 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
-using ForgeAudio;
-using ForgeCore;
-using ForgeUI;
-using GTFO.API;
+using HawReplayAudio;
+using HawReplayFoundation;
+using HawReplayUI;
+using HawCore;
 
 namespace ForgeReplay;
 
-#if FORGECORE_EXTERNAL
-[BepInPlugin("NAinfini.ForgeReplay", "NativeSpectator 0.4.2 (Forge Replay, external ForgeCore 1.2.1)", "1.1.3")]
-[BepInDependency("NAinfini.ForgeCore", ">=1.2.1")]
-[BepInDependency(ForgeCoreCompatBridge.HawCoreGuid, BepInDependency.DependencyFlags.SoftDependency)]
-#else
-[BepInPlugin("NAinfini.ForgeReplay", "NativeSpectator 0.4.2 (Forge Replay)", "1.1.3")]
-[BepInDependency(ForgeCoreCompatBridge.HawCoreGuid)]
-#endif
-[BepInDependency("dev.gtfomodding.gtfo-api", ">=0.6.1")]
+[BepInPlugin("NAinfini.ForgeReplay", "NativeSpectator 0.4.2 (Forge Replay)", "1.2.3")]
+[BepInDependency(ForgeCoreCompatBridge.HawCoreGuid, ">=1.2.3")]
 internal sealed class Plugin : BasePlugin
 {
 	internal const string Id = "NAinfini.ForgeReplay";
 
-	internal const string Version = "1.1.3";
+	internal const string Version = "1.2.3";
 
 	internal static ConfigEntry<bool> RecordingEnabled = null;
 
@@ -70,12 +63,28 @@ internal sealed class Plugin : BasePlugin
 
 	public override void Load()
 	{
-		Logger = ForgeCore.Log.For("NAinfini.ForgeReplay");
+		var leftovers = UpgradeDiagnostics.FindConflictingPluginFiles(BepInEx.Paths.PluginPath, typeof(Plugin).Assembly.Location);
+		foreach (string leftover in leftovers)
+		{
+			base.Log.LogError("[UPGRADE] Conflicting legacy Replay/core DLL must be retired before HawCore replay support can start: " + leftover);
+		}
+		if (leftovers.Count != 0 || IL2CPPChainloader.Instance.Plugins.ContainsKey("HawChow.NativeSpectator.Core"))
+		{
+			base.Log.LogError("[UPGRADE] NativeSpectator disabled to avoid a duplicate legacy runtime. Independent ForgeCore is supported and not removed.");
+			return;
+		}
+		HawReplayUI.KeyBinds.ChooseKeyPath = HawKeyPolicy.ChooseKeysPath;
+		HawReplayUI.KeyBinds.ShouldMigrateKeyPath = HawKeyPolicy.ShouldMigrate;
+		HawReplayUI.KeyBinds.NotifyKeyMirrorSaved = KeyBindMirrorHost.NotifySaved;
+		HawReplayUI.KeyBinds.AttachKeyMirror = KeyBindMirrorHost.Attach;
+		var haw = HawCorePlugin.Current ?? throw new InvalidOperationException("HawCore 1.2.3 is required");
+		haw.StartReplayFoundation(typeof(Plugin).Assembly);
+		Logger = HawReplayFoundation.Log.For("NAinfini.ForgeReplay");
 		Compat = ForgeCoreCompatBridge.Attach(ForgeCoreCompatBridge.DiscoverHawCore, ForgeCoreCompatBridge.HasExternalForgeCore(), message => base.Log.LogInfo(message));
 		ManualLogSource own = base.Log;
 		Notice = delegate(string message)
 		{
-			if (ForgeCore.Log.Developer)
+			if (HawReplayFoundation.Log.Developer)
 			{
 				own.LogInfo(message);
 			}
@@ -113,12 +122,12 @@ internal sealed class Plugin : BasePlugin
 			Session.PrepareContent();
 			IL2CPPChainloader.Instance.Finished += Session.PreparePlugins;
 		}
-		LevelAPI.OnBuildDone += Session.BuildDone;
-		LevelAPI.OnLevelCleanup += Session.LevelCleanup;
+		HawReplayEvents.OnBuildDone(Session.BuildDone);
+		HawReplayEvents.OnLevelCleanup(Session.LevelCleanup);
 		Frame.OnQuit("NAinfini.ForgeReplay", Session.LevelCleanup);
-		LevelAPI.OnLevelCleanup += Replayer.Stop;
-		LevelAPI.OnEnterLevel += Replayer.Entered;
-		EventAPI.OnGameStateChanged += Session.StateChanged;
+		HawReplayEvents.OnLevelCleanup(Replayer.Stop);
+		HawReplayEvents.OnEnterLevel(Replayer.Entered);
+		HawReplayEvents.OnGameStateChanged(Session.StateChanged);
 		Hooks.Install();
 		FirstPerson.Install();
 		HostSync.Install();

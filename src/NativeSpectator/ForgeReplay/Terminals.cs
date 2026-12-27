@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using ForgeAudio;
-using ForgeCore;
+using HawReplayAudio;
+using HawReplayFoundation;
 using LevelGeneration;
 using Player;
 using UnityEngine;

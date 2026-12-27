@@ -4,10 +4,10 @@ using System.Reflection;
 
 namespace ForgeReplay;
 
-// HawCore is the required front door. The embedded ForgeCore implementation remains an internal
-// runtime for replay UI and game hooks, and an installed external ForgeCore may coexist.
-// A missing HawCore never falls back to ForgeCore because the package declares HawCore as required.
-// Dedupe is per round and business key so a HawCore-authoritative event is emitted once.
+// HawCore is the required host for replay infrastructure. Historical GTFO-API event names
+// and Harmony ownership prefixes stay unchanged for interoperability; no separate Core plugin.
+// An installed external ForgeCore may coexist and is never borrowed, required or replaced by us.
+// A missing HawCore never falls back to external ForgeCore. Dedupe is per round and business key.
 // Broadcasts are suppressed while HawCore holds authoritative data.
 internal enum CompatSource
 {
@@ -63,8 +63,8 @@ internal sealed class ForgeCoreCompatBridge
         {
             bridge.Source = CompatSource.HawCore;
             log?.Invoke(forgeCorePresent
-                ? "[COMPAT] attached HawCore; external ForgeCore can coexist with the private NativeSpectator core."
-                : "[COMPAT] attached HawCore; NativeSpectator uses its private core runtime.");
+                ? "[COMPAT] attached HawCore; NativeSpectator uses HawCore replay support alongside external ForgeCore."
+                : "[COMPAT] attached HawCore; NativeSpectator uses HawCore replay support.");
             return bridge;
         }
 

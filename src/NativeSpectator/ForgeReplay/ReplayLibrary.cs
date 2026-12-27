@@ -5,14 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using ForgeCore;
-#if FORGECORE_EXTERNAL
-using ChunkInfo = ForgeReplay.CompatChunks.ChunkInfo;
-using ChunkLog = ForgeReplay.CompatChunks.ChunkLog;
-using ChunkLogFormatException = ForgeReplay.CompatChunks.ChunkLogFormatException;
-using ChunkReader = ForgeReplay.CompatChunks.ChunkReader;
-#endif
-
+using HawReplayFoundation;
 namespace ForgeReplay;
 
 internal static class ReplayLibrary

@@ -1,6 +1,6 @@
 using System;
-using ForgeCore;
-using ForgeVisual;
+using HawReplayFoundation;
+using HawReplayVisual;
 using UnityEngine;
 
 namespace ForgeReplay;
@@ -210,9 +210,9 @@ internal static class ReplayAssist
 		try
 		{
 			PreLitVolume current = PreLitVolume.Current;
-			if (!(current == null) && (!(current.m_fogDensity <= 0.0001f) || !(current.m_densityHeightMaxBoost <= 0.0001f)) && !(ForgeCore.Frame.UnscaledTime - _fogAsked < 1f))
+			if (!(current == null) && (!(current.m_fogDensity <= 0.0001f) || !(current.m_densityHeightMaxBoost <= 0.0001f)) && !(HawReplayFoundation.Frame.UnscaledTime - _fogAsked < 1f))
 			{
-				_fogAsked = ForgeCore.Frame.UnscaledTime;
+				_fogAsked = HawReplayFoundation.Frame.UnscaledTime;
 				if (!WorldStates.ClearFog())
 				{
 					Plugin.Logger.ErrorOnce("Clearing the fog failed: the level has no environment manager.");

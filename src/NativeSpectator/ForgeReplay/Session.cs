@@ -5,12 +5,8 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
-using ForgeCore;
-#if FORGECORE_EXTERNAL
-using ChunkLog = ForgeReplay.CompatChunks.ChunkLog;
-using ChunkWriter = ForgeReplay.CompatChunks.ChunkWriter;
-#endif
-using ForgeVisual;
+using HawReplayFoundation;
+using HawReplayVisual;
 using Gear;
 using Player;
 using SNetwork;
@@ -238,8 +234,8 @@ internal static class Session
 			SessionSeed = seeds.SessionSeed,
 			GenerationHash = generation.Whole,
 			RecorderName = (SNet.LocalPlayer?.NickName ?? ""),
-			RecorderIsHost = ForgeCore.Session.IsHost,
-			Start = ((!ForgeCore.Session.IsHost && SNet.IsInDropin) ? StartMode.MidJoin : StartMode.Launch)
+			RecorderIsHost = HawReplayFoundation.Session.IsHost,
+			Start = ((!HawReplayFoundation.Session.IsHost && SNet.IsInDropin) ? StartMode.MidJoin : StartMode.Launch)
 		};
 		header.Plugins.AddRange(PluginsHere());
 		header.Content.AddRange(ContentHere());

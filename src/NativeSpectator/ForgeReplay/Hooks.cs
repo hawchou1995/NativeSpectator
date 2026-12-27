@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using Agents;
 using ChainedPuzzles;
 using Enemies;
-using ForgeCore;
-using ForgeUI;
+using HawReplayFoundation;
+using HawReplayUI;
 using GameData;
 using Gear;
 using HarmonyLib;
@@ -39,7 +39,7 @@ internal static class Hooks
 
 		private static void Own(Dam_EnemyDamageLimb limb, ulong kind, float amount, Agent? source, float precision, Vector3 position, Vector3 direction, bool directional, uint gear, float backstabber, float sleeper)
 		{
-			if (!Rec.On || ForgeCore.Session.IsHost)
+			if (!Rec.On || HawReplayFoundation.Session.IsHost)
 			{
 				return;
 			}
@@ -3381,7 +3381,7 @@ internal static class Hooks
 		}
 		try
 		{
-			Rec.Begin().U(GameEvents.Master).U((ulong)(ForgeCore.Session.IsHost ? 1 : 0));
+			Rec.Begin().U(GameEvents.Master).U((ulong)(HawReplayFoundation.Session.IsHost ? 1 : 0));
 			Rec.Emit(46);
 		}
 		catch (System.Exception error)

@@ -1,3 +1,7 @@
+# 1.2.0 · HawCore 托管回放服务（候选）
+
+此版本依赖 HawCore >= 1.2.0；NativeSpectator 不内置核心、仅保留观战与回放插件。GTFO_API 等运行时依赖由 HawCore 提供，独立 ForgeCore 可共存，切勿混装旧 NativeSpectator 私有核心 DLL。下方历史版本说明保留用于追溯。
+
 # NativeSpectator · GTFO 观战与回放
 
 这是从 **NativeSpectator 0.4.2** 交付包恢复的 C# 维护仓库。转播端把当前录像经 Steam 发给一名受邀好友，观众端按录像内的关卡与种子创建本地单人场景，边接收边回放。原小队保留原有玩家席位。
@@ -8,7 +12,7 @@
 
 ## 使用条件
 
-1. 原包指定 BepInExPack GTFO 3.2.4 和 GTFO API 0.6.1。先在独立配置档验证。单 DLL 已包含 ForgeCore 和 ForgeReplay，两者沿用上游插件 GUID，请避免同时加载同 GUID 的单独版本。
+1. 原包指定 BepInExPack GTFO 3.2.4 和 GTFO API 0.6.1，功能模组前置只需 HawCore（1.0.0 及以上）。先在独立配置档验证。整合版单 DLL 自带私有核心运行时（GUID `HawChow.NativeSpectator.Core`）与回放插件（GUID `NAinfini.ForgeReplay`），请避免同时加载同 GUID 的单独版本，也禁止声明或引入外部 ForgeCore 依赖。
 2. 首轮联机按交接说明让所有人安装同一版，确保观众有相同关卡和内容。普通队员不装时的兼容性尚待联机对照。观众若需要资源标记，另装并启用 `Localia.ResourceHelper`。
 3. 转播端启用录像，在回放页面开启观战大厅，选择一名在线 Steam 好友发出邀请。观众退出现有大厅，回到主菜单的回放页接受邀请。开局前可等待，中途加入需要先接收已有录像。每个转播端同时一名观众。
 4. 使用 Ctrl 切换界面操作，F1 切换面板。录制可能包含昵称、装备、插件版本及内容指纹。测试用私有档，分享日志和录像前先去除身份信息。
@@ -25,7 +29,21 @@ dotnet build NativeSpectator.sln -c Release
 pwsh -File ./scripts/Verify.ps1
 ```
 
-成品位于 `src/NativeSpectator/bin/Release/net6.0/NativeSpectator.dll`。如需准备测试目录，保留 `package/plugins/NativeSpectator/` 的完整相对布局，把生成的 DLL 放到该目录的**副本**内，与 `rating.forge` 同级。只复制 DLL 会漏掉字体和语言包。构建及验证均不会安装插件、启动游戏、发出邀请或发布内容。
+成品位于 `src/NativeSpectator/bin/Release/net6.0/NativeSpectator.dll`（默认且唯一的自包含整合构建，内置私有核心运行时，可与外部 ForgeCore 1.2.1/1.2.2 同档共存，也可在无外部 ForgeCore 的档独立运行）。如需准备测试目录，保留 `package/plugins/NativeSpectator/` 的完整相对布局，把生成的 DLL 放到该目录的**副本**内，与 `rating.forge` 同级。只复制 DLL 会漏掉字体和语言包。构建及验证均不会安装插件、启动游戏、发出邀请或发布内容。
+
+**默认 Thunderstore 发行（自包含整合版）**：`Thunderstore/` 就是默认发行内容，由 `scripts/Package-Thunderstore.ps1` 直接构建 `src/NativeSpectator/NativeSpectator.csproj` 生成。程序集名为 `NativeSpectator`，内含回放与私有核心（插件 GUID `NAinfini.ForgeReplay` 与 `HawChow.NativeSpectator.Core`），DLL 位于与已发布 1.1.3 相同的相对路径 `BepInEx/plugins/NativeSpectator/NativeSpectator.dll`，并完整打包 `package/plugins/NativeSpectator/` 下的 `fonts/`、`lang/`（私有核心语言）、`ReplayLang/`（回放语言）、`rating.forge`、`web-manifest.forge` 与许可文件。
+
+依赖契约：唯一功能模组依赖是 HawCore（BepInEx 硬依赖 `HawChow.HawCore`）。任何代码分支、构建工程、程序集引用、`BepInDependency`（硬或软）及 manifest 均禁止引入外部 ForgeCore。为了让 BepInEx 无论发现顺序如何都先启动私有核心再跑 `ForgeReplay.Plugin.Load()`，`ForgeReplay.Plugin` 硬依赖私有核心 GUID `HawChow.NativeSpectator.Core`。私有核心使用独立的 GTFO-API 网络事件 `NativeSpectator/hello`、`NativeSpectator/world`、`NativeSpectator/formats`（外部 ForgeCore 用 `Forge/hello` 等，互不抢注）以及私有 Harmony ID 前缀 `HawChow.NativeSpectator.Core*`，因此无需借用外部核心即可共存。注意私有网络事件改变后，联机观战两端应使用同一整合版本，不能与旧版 `Forge/*` 通道混连。
+
+升级路径：覆盖已发布 1.1.3 整合包时同路径 DLL 直接替换。若磁盘上还有另一份旧 DLL（如 Survival 档实际存在的 `plugins/HawChow-NativeSpectator/NativeSpectator/NativeSpectator.dll`，或 TOA 旧兼容目录 `plugins/NativeSpectator.Replay/NativeSpectator.Replay.dll`），BepInEx 同 GUID 优先选高版本 `NAinfini.ForgeReplay`，插件启动的只读升级检测（`UpgradeDiagnostics`）会同时用 `[UPGRADE]` 日志列出残留路径供手动删除，不自动删除任何文件。包管理器自身的下载/更新执行未在离线脚本中实测。
+
+```powershell
+# 构建本地 Thunderstore zip（只写到 -OutDir，不装档、不上传）
+pwsh -File ./scripts/Package-Thunderstore.ps1 -BepInExDir <任意已启动过的档的 BepInEx 目录，无需装 ForgeCore> -OutDir <输出目录>
+# 离线回归：原 ReplayChecks、无外部独立运行、与外部 1.2.1/1.2.2 双注册顺序共存与 HostSync.Install、
+# Hooks.Resolve 不干扰外部、验包（manifest/依赖/资源/私有路径）、BepInEx ModifyLoadOrder 顺序与升级去重场景：
+pwsh -File ./scripts/Verify-CoreCoexistence.ps1 -Bep121Dir <外部 ForgeCore 1.2.1 档 BepInEx> -Bep122Dir <外部 ForgeCore 1.2.2 档 BepInEx> -OutDir <scratch 目录>
+```
 
 **没有游戏也能跑测试**。以下命令只需 .NET 8 SDK，直接编译生产代码中的录像头、分块容器、观战就绪判断、时钟等算法。GitHub Actions 也使用这条命令。
 

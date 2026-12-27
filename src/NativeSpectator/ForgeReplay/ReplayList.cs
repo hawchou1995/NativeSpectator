@@ -10,10 +10,10 @@ using System.Threading.Tasks;
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
 using CellMenu;
-using ForgeCore;
-using ForgeUI;
+using HawReplayFoundation;
+using HawReplayUI;
 using SNetwork;
-using Steamworks;
+using HawReplaySteamworks;
 using UnityEngine;
 
 namespace ForgeReplay;

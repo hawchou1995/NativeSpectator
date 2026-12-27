@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Enemies;
-using ForgeCore;
-using ForgeUI;
-using ForgeVisual;
+using HawReplayFoundation;
+using HawReplayUI;
+using HawReplayVisual;
 using UnityEngine;
 
 namespace ForgeReplay;

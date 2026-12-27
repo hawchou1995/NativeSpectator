@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using AIGraph;
 using ChainedPuzzles;
-using ForgeCore;
+using HawReplayFoundation;
 using GameData;
 using Il2CppSystem.Collections.Generic;
 using LevelGeneration;

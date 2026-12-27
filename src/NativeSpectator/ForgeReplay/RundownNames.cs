@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using ForgeCore;
-using ForgeUI;
+using HawReplayFoundation;
+using HawReplayUI;
 using GameData;
 using Localization;
 

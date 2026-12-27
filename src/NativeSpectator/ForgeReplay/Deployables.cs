@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using AIGraph;
-using ForgeCore;
+using HawReplayFoundation;
 using GameData;
 using Gear;
 using Il2CppSystem.Collections.Generic;
@@ -199,7 +199,7 @@ internal static class Deployables
 		if (kind == 34 && value == 1 && live)
 		{
 			value2.Wanted = true;
-			value2.RemoveAt = ForgeCore.Frame.UnscaledTime + 1.5f;
+			value2.RemoveAt = HawReplayFoundation.Frame.UnscaledTime + 1.5f;
 		}
 	}
 
@@ -335,7 +335,7 @@ internal static class Deployables
 			return false;
 		}
 		value.Aim = direction;
-		value.AimUntil = ForgeCore.Frame.UnscaledTime + 0.6f;
+		value.AimUntil = HawReplayFoundation.Frame.UnscaledTime + 0.6f;
 		try
 		{
 			if (audioId == 0L && value.Gear != null)
@@ -434,7 +434,7 @@ internal static class Deployables
 	internal static void Frame(uint nowMs)
 	{
 		WorldStateSetter.KeepMusic();
-		float unscaledTime = ForgeCore.Frame.UnscaledTime;
+		float unscaledTime = HawReplayFoundation.Frame.UnscaledTime;
 		PieceGone.Clear();
 		foreach (var (item, piece2) in Pieces)
 		{
@@ -532,8 +532,8 @@ internal static class Deployables
 				return;
 			}
 			GearIDRange gear = new GearIDRange(text);
-			GearAssetReading gearAssetReading = ForgeCore.Gear.Prepare(gear);
-			if (gearAssetReading.Status != 0 || ForgeCore.Gear.PrepareSentry().Status != 0)
+			GearAssetReading gearAssetReading = HawReplayFoundation.Gear.Prepare(gear);
+			if (gearAssetReading.Status != 0 || HawReplayFoundation.Gear.PrepareSentry().Status != 0)
 			{
 				Waited(piece, now, gearAssetReading.Detail);
 				return;
@@ -553,7 +553,7 @@ internal static class Deployables
 			else
 			{
 				piece.Asked = true;
-				ForgeCore.Gear.SpawnSentry(gear, SentryMade(piece), piece.At, piece.Rotation, aIG_CourseNode, playerAgent, 1f, 1f);
+				HawReplayFoundation.Gear.SpawnSentry(gear, SentryMade(piece), piece.At, piece.Rotation, aIG_CourseNode, playerAgent, 1f, 1f);
 			}
 		}
 	}
@@ -666,7 +666,7 @@ internal static class Deployables
 		while (enumerator.MoveNext())
 		{
 			PlayerAgent current = enumerator.Current;
-			if (current != null && ForgeCore.Gear.SentryAmmoReady(current))
+			if (current != null && HawReplayFoundation.Gear.SentryAmmoReady(current))
 			{
 				return current;
 			}
@@ -954,7 +954,7 @@ internal static class Deployables
 		{
 			value3.Seen = false;
 		}
-		float unscaledTime = ForgeCore.Frame.UnscaledTime;
+		float unscaledTime = HawReplayFoundation.Frame.UnscaledTime;
 		ulong key;
 		foreach (ThrownState item2 in ReplayExtras.ThrownNow(state))
 		{
@@ -970,7 +970,7 @@ internal static class Deployables
 			Vector3 vector = new Vector3(item2.X, item2.Y, item2.Z);
 			Transform? place = value.Place;
 			Vector3 position = place.position;
-			place.position = ((Vec.SqrLength(position - vector) > 9f) ? vector : Vector3.Lerp(position, vector, 1f - Mathf.Exp((0f - ForgeCore.Frame.UnscaledDeltaTime) / 0.06f)));
+			place.position = ((Vec.SqrLength(position - vector) > 9f) ? vector : Vector3.Lerp(position, vector, 1f - Mathf.Exp((0f - HawReplayFoundation.Frame.UnscaledDeltaTime) / 0.06f)));
 			if (value.Glow != null && !value.Glow.WasCollected && value.Glow.m_state == eFadeState.One)
 			{
 				value.Glow.m_progression = 1f;

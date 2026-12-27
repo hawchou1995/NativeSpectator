@@ -1,5 +1,5 @@
 using System;
-using ForgeCore;
+using HawReplayFoundation;
 using UnityEngine;
 
 namespace ForgeReplay;

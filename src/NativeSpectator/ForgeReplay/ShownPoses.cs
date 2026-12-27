@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Enemies;
-using ForgeVisual;
+using HawReplayVisual;
 using UnityEngine;
 
 namespace ForgeReplay;

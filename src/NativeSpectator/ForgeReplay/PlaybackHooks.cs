@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using ForgeCore;
+using HawReplayFoundation;
 using HarmonyLib;
 using LevelGeneration;
 
@@ -63,7 +63,7 @@ internal static class PlaybackHooks
 		}
 	}
 
-	private static readonly LazyPatches Hooks = ForgeCore.Patches.Lazy("NAinfini.ForgeReplay.playback", delegate(Harmony harmony)
+	private static readonly LazyPatches Hooks = HawReplayFoundation.Patches.Lazy("NAinfini.ForgeReplay.playback", delegate(Harmony harmony)
 	{
 		Type[] array = new Type[5]
 		{

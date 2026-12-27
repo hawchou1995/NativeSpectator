@@ -2,10 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using BoosterImplants;
-using ForgeCore;
-#if FORGECORE_EXTERNAL
-using ChunkWriter = ForgeReplay.CompatChunks.ChunkWriter;
-#endif
+using HawReplayFoundation;
 using Gear;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppSystem.Collections.Generic;
@@ -225,7 +222,7 @@ internal static class PlayerRecorder
 		Rec.Reset();
 		EnemyRecorder.Reset();
 		BodyRecorder.Reset();
-		_ = ForgeCore.Enemies.Live.Length;
+		_ = HawReplayFoundation.Enemies.Live.Length;
 		Array.Clear(Parts);
 		_pipeline = new BlockPipeline(writer, Plugin.Logger.Error, delegate(BlockPipeline p, uint ms)
 		{

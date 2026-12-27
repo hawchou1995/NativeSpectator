@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using ForgeCore;
-using ForgeUI;
+using HawReplayFoundation;
+using HawReplayUI;
 using GameData;
 using Gear;
 
@@ -67,7 +67,7 @@ internal static class GearTypeNames
 			return GameText.Read(block.PublicName);
 		default:
 		{
-			ArchetypeDataBlock block2 = GameDataBlockBase<ArchetypeDataBlock>.GetBlock(ForgeCore.Gear.ArchetypeId(gearIDRange));
+			ArchetypeDataBlock block2 = GameDataBlockBase<ArchetypeDataBlock>.GetBlock(HawReplayFoundation.Gear.ArchetypeId(gearIDRange));
 			string text = ((block2 != null) ? GameText.Read(block2.PublicName) : "");
 			if (text.Length <= 0)
 			{

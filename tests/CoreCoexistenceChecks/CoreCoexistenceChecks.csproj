@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>annotations</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BepInEx.Core" HintPath="$(BEPINEX_DIR)/core/BepInEx.Core.dll" Private="true" />
+    <Reference Include="0Harmony" HintPath="$(BEPINEX_DIR)/core/0Harmony.dll" Private="true" />
+    <Reference Include="BepInEx.Unity.IL2CPP" HintPath="$(BEPINEX_DIR)/core/BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="Mono.Cecil" HintPath="$(BEPINEX_DIR)/core/Mono.Cecil.dll" Private="true" />
+    <Reference Include="SemanticVersioning" HintPath="$(BEPINEX_DIR)/core/SemanticVersioning.dll" Private="true" />
+  </ItemGroup>
+</Project>
