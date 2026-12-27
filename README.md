@@ -1,6 +1,6 @@
-# 1.2.0 · HawCore 托管回放服务（候选）
+# 1.2.3 · HawCore 托管回放服务（标准版）
 
-此版本依赖 HawCore >= 1.2.0；NativeSpectator 不内置核心、仅保留观战与回放插件。GTFO_API 等运行时依赖由 HawCore 提供，独立 ForgeCore 可共存，切勿混装旧 NativeSpectator 私有核心 DLL。下方历史版本说明保留用于追溯。
+此版本依赖 HawCore 1.2.3；NativeSpectator 的公共基础服务与 GTFO_API 等运行时依赖由 HawCore 提供，仅保留观战与回放插件。本包不声明也不拉取外部 ForgeCore，旧 NativeSpectator 私有核心已迁移，切勿混装旧私有核心 DLL。下方历史版本说明保留用于追溯。
 
 # NativeSpectator · GTFO 观战与回放
 
@@ -12,7 +12,7 @@
 
 ## 使用条件
 
-1. 原包指定 BepInExPack GTFO 3.2.4 和 GTFO API 0.6.1，功能模组前置只需 HawCore（1.0.0 及以上）。先在独立配置档验证。整合版单 DLL 自带私有核心运行时（GUID `HawChow.NativeSpectator.Core`）与回放插件（GUID `NAinfini.ForgeReplay`），请避免同时加载同 GUID 的单独版本，也禁止声明或引入外部 ForgeCore 依赖。
+1. 功能模组前置只需 HawCore（现行 1.2.3），GTFO-API 等公共运行时由 HawCore 提供，先在独立配置档验证。整合版单 DLL 自带回放插件（GUID `NAinfini.ForgeReplay`）与随包分发的私有核心运行时（GUID `HawChow.NativeSpectator.Core`），请避免同时加载同 GUID 的单独版本；本包仅依赖 BepInEx 与 HawCore，禁止声明或引入外部 ForgeCore。
 2. 首轮联机按交接说明让所有人安装同一版，确保观众有相同关卡和内容。普通队员不装时的兼容性尚待联机对照。观众若需要资源标记，另装并启用 `Localia.ResourceHelper`。
 3. 转播端启用录像，在回放页面开启观战大厅，选择一名在线 Steam 好友发出邀请。观众退出现有大厅，回到主菜单的回放页接受邀请。开局前可等待，中途加入需要先接收已有录像。每个转播端同时一名观众。
 4. 使用 Ctrl 切换界面操作，F1 切换面板。录制可能包含昵称、装备、插件版本及内容指纹。测试用私有档，分享日志和录像前先去除身份信息。
@@ -31,11 +31,11 @@ pwsh -File ./scripts/Verify.ps1
 
 成品位于 `src/NativeSpectator/bin/Release/net6.0/NativeSpectator.dll`（默认且唯一的自包含整合构建，内置私有核心运行时，可与外部 ForgeCore 1.2.1/1.2.2 同档共存，也可在无外部 ForgeCore 的档独立运行）。如需准备测试目录，保留 `package/plugins/NativeSpectator/` 的完整相对布局，把生成的 DLL 放到该目录的**副本**内，与 `rating.forge` 同级。只复制 DLL 会漏掉字体和语言包。构建及验证均不会安装插件、启动游戏、发出邀请或发布内容。
 
-**默认 Thunderstore 发行（自包含整合版）**：`Thunderstore/` 就是默认发行内容，由 `scripts/Package-Thunderstore.ps1` 直接构建 `src/NativeSpectator/NativeSpectator.csproj` 生成。程序集名为 `NativeSpectator`，内含回放与私有核心（插件 GUID `NAinfini.ForgeReplay` 与 `HawChow.NativeSpectator.Core`），DLL 位于与已发布 1.1.3 相同的相对路径 `BepInEx/plugins/NativeSpectator/NativeSpectator.dll`，并完整打包 `package/plugins/NativeSpectator/` 下的 `fonts/`、`lang/`（私有核心语言）、`ReplayLang/`（回放语言）、`rating.forge`、`web-manifest.forge` 与许可文件。
+**默认 Thunderstore 发行（自包含整合版）**：`Thunderstore/` 就是默认发行内容，由 `scripts/Package-Thunderstore.ps1` 直接构建 `src/NativeSpectator/NativeSpectator.csproj` 生成。程序集名为 `NativeSpectator`，内含回放与私有核心（插件 GUID `NAinfini.ForgeReplay` 与 `HawChow.NativeSpectator.Core`），DLL 位于与现行 1.2.3 相同的相对路径 `BepInEx/plugins/NativeSpectator/NativeSpectator.dll`，并完整打包 `package/plugins/NativeSpectator/` 下的 `fonts/`、`lang/`（私有核心语言）、`ReplayLang/`（回放语言）、`rating.forge`、`web-manifest.forge` 与许可文件。
 
 依赖契约：唯一功能模组依赖是 HawCore（BepInEx 硬依赖 `HawChow.HawCore`）。任何代码分支、构建工程、程序集引用、`BepInDependency`（硬或软）及 manifest 均禁止引入外部 ForgeCore。为了让 BepInEx 无论发现顺序如何都先启动私有核心再跑 `ForgeReplay.Plugin.Load()`，`ForgeReplay.Plugin` 硬依赖私有核心 GUID `HawChow.NativeSpectator.Core`。私有核心使用独立的 GTFO-API 网络事件 `NativeSpectator/hello`、`NativeSpectator/world`、`NativeSpectator/formats`（外部 ForgeCore 用 `Forge/hello` 等，互不抢注）以及私有 Harmony ID 前缀 `HawChow.NativeSpectator.Core*`，因此无需借用外部核心即可共存。注意私有网络事件改变后，联机观战两端应使用同一整合版本，不能与旧版 `Forge/*` 通道混连。
 
-升级路径：覆盖已发布 1.1.3 整合包时同路径 DLL 直接替换。若磁盘上还有另一份旧 DLL（如 Survival 档实际存在的 `plugins/HawChow-NativeSpectator/NativeSpectator/NativeSpectator.dll`，或 TOA 旧兼容目录 `plugins/NativeSpectator.Replay/NativeSpectator.Replay.dll`），BepInEx 同 GUID 优先选高版本 `NAinfini.ForgeReplay`，插件启动的只读升级检测（`UpgradeDiagnostics`）会同时用 `[UPGRADE]` 日志列出残留路径供手动删除，不自动删除任何文件。包管理器自身的下载/更新执行未在离线脚本中实测。
+升级路径：覆盖已发布 1.2.3 整合包时同路径 DLL 直接替换。若磁盘上还有另一份旧 DLL（如 Survival 档实际存在的 `plugins/HawChow-NativeSpectator/NativeSpectator/NativeSpectator.dll`，或 TOA 旧兼容目录 `plugins/NativeSpectator.Replay/NativeSpectator.Replay.dll`），BepInEx 同 GUID 优先选高版本 `NAinfini.ForgeReplay`，插件启动的只读升级检测（`UpgradeDiagnostics`）会同时用 `[UPGRADE]` 日志列出残留路径供手动删除，不自动删除任何文件。包管理器自身的下载/更新执行未在离线脚本中实测。
 
 ```powershell
 # 构建本地 Thunderstore zip（只写到 -OutDir，不装档、不上传）
@@ -62,3 +62,8 @@ dotnet run --project tests/ReplayChecks -c Release
 | 回放跳转及门状态 | [Timeline](src/NativeSpectator/ForgeReplay/Timeline.cs)、[WorldStateSetter](src/NativeSpectator/ForgeReplay/WorldStateSetter.cs)、[PlaybackHooks](src/NativeSpectator/ForgeReplay/PlaybackHooks.cs) |
 
 `src/NativeSpectator` 采用原命名空间分目录。`ForgeCore` 负责游戏接入和公共服务，`ForgeReplay` 负责观战、录制和回放，`ForgeUI`、`ForgeVisual`、`ForgeAudio` 提供表现层，`Steamworks` 是托管绑定。`Embedded` 保存随 DLL 分发的资源，`package` 保存磁盘资源。更改播放或网络逻辑后，先跑离线验证，再按维护文档做双方实机测试。
+
+## 反馈
+
+- [青橘社区反馈](https://qingju.me)
+- [小黑盒开黑频道](https://chat.xiaoheihe.cn/in1wpsjd)
